@@ -109,7 +109,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const dt=s=>new Date(s+'T12:00'),day=s=>dt(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),long=s=>dt(s).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 const num=v=>{v=String(v).trim().replace(/[£€\s]/g,'');if(/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(v)||/^\d+,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/,/g,'');return v===''?0:/^\d*\.?\d*$/.test(v)&&v!=='.'?+v:NaN};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let tx=new Map(),set={},ui=ls.get('tp-ui')||{},Y=YEARS[ui.y]?ui.y:2025,mode='load',col=null,setDoc=null,filt='all',q='',draft=null,dl=null,view='home';
+let tx=new Map(),set={},ui=ls.get('tp-ui')||{},Y=YEARS[ui.y]?ui.y:2025,mode='load',col=null,setDoc=null,filt='all',q='',draft=null,view='home';
+const inClaude=!!window.claude?.use;
+// on its own website the browser saves the export file itself
+let dl=inClaude?null:{save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 const ready=()=>mode!=='load',list=()=>[...tx.values()],calc=()=>both(list(),set,Y);
 const CTRY={UK:'UK',CY:'Cyprus',OT:'Another country'};
 
@@ -122,7 +125,7 @@ const bad=e=>{bar(e?.code==='quota_exceeded'?'Storage is full, so your last chan
 function put(e){tx.set(e.id,e);render();stash();if(col){const{id,...b}=e;queue(id,()=>retry(()=>col.doc(id).set(b))).then(()=>bar(''),bad)}}
 function del(id){tx.delete(id);render();stash();if(col)queue(id,()=>retry(()=>col.doc(id).delete())).catch(bad)}
 function saveSet(){render();stash();if(setDoc){const b=JSON.parse(JSON.stringify(set));queue('set',()=>retry(()=>setDoc.set(b))).then(()=>bar(''),bad)}}
-function goLocal(){if(mode!=='load')return;const l=ls.get('tp-local');mode='local';if(l){tx=new Map(l.tx.map(e=>[e.id,e]));set=l.set||{}}bar('Not signed in: entries are kept in this browser only.');render()}
+function goLocal(){if(mode!=='load')return;const l=ls.get('tp-local');mode='local';if(l){tx=new Map(l.tx.map(e=>[e.id,e]));set=l.set||{}}bar(inClaude?'Not signed in: entries are kept in this browser only.':'Entries are saved in this browser only.');render()}
 async function connect(){
  const use=window.claude?.use;if(!use)return goLocal();
  const t=setTimeout(()=>{if(mode==='load')bar('Still connecting to your saved entries…')},10000);
@@ -277,7 +280,7 @@ function setup(){
  <h2 style="margin:26px 0 14px">For every year</h2>
  <label class="ck"><input type="checkbox" id="dom" data-g="dom" ${set.dom===false?'':'checked'}><span>I am Cyprus-domiciled<small class="hint">Usually yes if your father was when you were born. It only matters in years you are Cyprus resident.</small></span></label>
  <label class="f"><span>Euros per £1 from January 2027</span><input id="fxNext" data-g="fxNext" inputmode="decimal" autocomplete="off" value="${set.fxNext||1.2003}"><small>Until December 2026 each entry uses HMRC’s official rate for its month. The Cyprus Tax Department may use slightly different rates.</small></label>
- <h2 style="margin:26px 0 10px">Your data</h2><p style="max-width:60ch">${mode==='db'?'Entries are saved to your Claude account and only you can see them on this page. Anyone else who opens TaxPilot starts with their own empty books.':'Entries are kept in this browser only. Open TaxPilot signed in to Claude to save them properly.'}</p>`}
+ <h2 style="margin:26px 0 10px">Your data</h2><p style="max-width:60ch">${mode==='db'?'Entries are saved to your Claude account and only you can see them on this page. Anyone else who opens TaxPilot starts with their own empty books.':inClaude?'Entries are kept in this browser only. Open TaxPilot signed in to Claude to save them properly.':'Entries are saved in this browser, on this device only. Clearing your browser’s data deletes them, so use Export CSV on the Entries page to keep a copy.'}</p>`}
 
 // ---------- plumbing
 const V={home,entries,uk:ukv,cyprus:cyv,setup};
