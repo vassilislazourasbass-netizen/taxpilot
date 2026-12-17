@@ -11,17 +11,27 @@ let tx=new Map(),set={},ui=ls.get('tp-ui')||{},Y=YEARS[ui.y]?ui.y:2025,mode='loa
 const inClaude=!!window.claude?.use,canSync=!inClaude&&!!window.TP_SYNC;
 // on its own website the browser saves the export file itself
 let dl=inClaude?null:{save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+// light, dark or whatever the device (or Claude) is using
+let host=document.documentElement.dataset.theme;if(host===ui.theme)host=undefined;const look=()=>{const d=document.documentElement,t=ui.theme||host;if(t){if(d.dataset.theme!==t)d.dataset.theme=t}else delete d.dataset.theme};
+new MutationObserver(()=>{const t=document.documentElement.dataset.theme;if(ui.theme){if(t!==ui.theme){host=t;look()}}else host=t}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});look();
+if(ui.startY==='now')Y=YEARS[Tax.ukYear(today())]?Tax.ukYear(today()):Y;else if(YEARS[ui.startY])Y=+ui.startY;
 const ready=()=>mode!=='load',raw=()=>[...tx.values()],list=()=>Tax.withMiles(raw()),calc=()=>both(list(),set,Y);
 const IC={wage:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',lesson:'<path d="M12 7v14M3 18V5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z"/>',gig:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',sale:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',rent:'<path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/>',interest:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',dividend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
 travel:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4M9 14h.01M15 14h.01"/>',miles:'<path d="M4 14l2-6h12l2 6v5H4zM4 14h16M7.5 19v2M16.5 19v2"/><path d="M7.5 16.5h.01M16.5 16.5h.01"/>',gear:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M12 7h.01M16 7h.01"/>',repairs:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8z"/>',studio:'<path d="M5 21V4h14v17M3 21h18M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4h4v4"/>',office:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',goods:'<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>',staff:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 1 4 3 4 6"/>',fees:'<path d="M6 2h9l4 4v16H6zM9 12h7M9 16h7M9 8h3"/>',bank:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',other:'<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 20h20"/>',rentcost:'<path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/>',rentfin:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',si:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'};
-const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,tile=k=>`<span class="ic ${CATS[k].t}">${svg(IC[k])}</span>`;
+const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,icon=k=>IC[k]||IC[CATS[k]?.base]||IC.other,tile=k=>`<span class="ic ${CATS[k].t}">${svg(icon(k))}</span>`;
+// built-in categories can be renamed or hidden; your own ones count as a built-in one for tax
+const ORIG=Object.fromEntries(Object.entries(CATS).map(([k,c])=>[k,c.n])),BUILT=Object.keys(CATS),BASES=BUILT.filter(k=>!['wage','miles','si'].includes(k));
+function applyCats(){for(const k in CATS)if(CATS[k].base)delete CATS[k];for(const k of BUILT)CATS[k].n=set.names?.[k]||ORIG[k];const own=(k,b,n,gone)=>{if(BASES.includes(b))CATS[k]={...CATS[b],n:n||CATS[b].n,base:b,gone}};
+ for(const c of set.cats||[])own(c.id,c.base,c.n);for(const e of tx.values())if(!CATS[e.cat])own(e.cat,e.base,'',true)}
+const shown=(t,keep)=>Object.keys(CATS).filter(k=>CATS[k].t===t&&(k===keep||(!CATS[k].gone&&!(set.hide||[]).includes(k))));
+const usual=t=>{const a=shown(t),w=[set.def?.[t],ui['cat_'+t],t==='in'?'lesson':'travel'];return w.find(k=>a.includes(k))||a[0]},usualCur=()=>set.def?.cur||ui.cur||'GBP',usualSrc=()=>set.def?.src||ui.src||'UK';
 const RATE={0:[0,0],20:[20,0],25:[30,0],30:[44,0],35:0,40:0,45:0};
 const FLAG={UK:'<i class="fl gb" aria-hidden="true"></i>',CY:'<i class="fl cy" aria-hidden="true"></i>'};
 const CTRY={UK:'UK',CY:'Cyprus',OT:'Another country'};
 
 // ---------- saving: private to each signed-in person; this browser only when that is unavailable
 const stash=()=>{if(mode==='local')ls.set('tp-local',{tx:raw(),set})};
-function bar(m,link){$('bar').hidden=!m;$('bartext').textContent=m||'';if(link){const a=document.createElement('a');a.href='#setup';a.textContent=link;$('bartext').append(a)}}
+function bar(m,link){$('bar').hidden=!m;$('bartext').textContent=m||'';if(link){const a=document.createElement('a');a.href='#setup-sync';a.textContent=link;$('bartext').append(a)}}
 const idle=()=>{if(mode==='local')bar(inClaude?'Not signed in: entries are kept in this browser only.':'Entries are saved in this browser only.',canSync?'Sign in to sync your devices':'');else bar('')};
 let chain={};const queue=(k,f)=>chain[k]=(chain[k]||Promise.resolve()).catch(()=>{}).then(f);
 const retry=async f=>{try{return await f()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,700+Math.random()*600));return f()}};
@@ -36,7 +46,8 @@ const RC={put:(id,data)=>P?retry(()=>P.rc.doc(id).set({data})):idb('readwrite',s
 // photos are shrunk until they fit the store's size limit for one document
 async function shrink(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();let w=1500,q=.72,out;for(let i=0;i<9;i++){const k=Math.min(1,w/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<230000)return out;q>.5?q-=.1:w*=.8}throw 0}finally{URL.revokeObjectURL(u)}}
 async function showRc(id){try{const d=await RC.get(id);if(!/^data:image\//.test(d||''))throw 0;$('vimg').src=d;$('view').showModal()}catch{toast('That receipt couldn’t be loaded.')}}
-function saveSet(){render();stash();if(setDoc){const b=JSON.parse(JSON.stringify(set));queue('set',()=>retry(()=>setDoc.set(b))).then(idle,bad)}}
+// after typing in a box the page isn't redrawn, or the next box you tap would lose its focus
+function saveSet(quiet){quiet?applyCats():render();stash();if(setDoc){const b=JSON.parse(JSON.stringify(set));queue('set',()=>retry(()=>setDoc.set(b))).then(idle,bad)}}
 function goLocal(){if(mode!=='load')return;const l=ls.get('tp-local');mode='local';if(l){tx=new Map(l.tx.map(e=>[e.id,e]));set=l.set||{}}idle();render()}
 function attach(db,paths,onDead){
  const t=setTimeout(()=>{if(mode==='load')bar('Still connecting to your saved entries…')},10000);let a=false,b=false;
@@ -47,21 +58,21 @@ function attach(db,paths,onDead){
    if(l.set&&Object.keys(l.set).length){const reps=[...(set.repeats||[]),...(l.set.repeats||[]).filter(x=>!(set.repeats||[]).some(y=>y.id===x.id))];set=Object.keys(set).length?{...set,repeats:reps}:l.set;saveSet()}}
   render()};
  const dead=()=>{clearTimeout(t);if(mode==='load')return onDead();bar('The connection to your saved entries was lost. Reload the page before adding more.')};
- c.onSnapshot(s=>{if(s.metadata.fromCache&&!a)return;a=true;const m=new Map(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]).filter(([,e])=>CATS[e.cat]&&typeof e.amount==='number'&&/^\d{4}-\d\d-\d\d$/.test(e.date)));tx=m;done();if(mode==='db')render()},dead);
+ c.onSnapshot(s=>{if(s.metadata.fromCache&&!a)return;a=true;const m=new Map(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]).filter(([,e])=>(ORIG[e.cat]||BASES.includes(e.base))&&typeof e.amount==='number'&&/^\d{4}-\d\d-\d\d$/.test(e.date)));tx=m;done();if(mode==='db')render()},dead);
  d.onSnapshot(s=>{if(s.metadata.fromCache&&!b)return;b=true;set=s.exists?JSON.parse(JSON.stringify(s.data())):{};done();if(mode==='db'&&!app.contains(document.activeElement))render()},dead);
 }
 async function connect(){
  if(inClaude){let db,u,id;const t=setTimeout(()=>bar('Still connecting to your saved entries…'),10000);try{[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);id=u&&await u.id()}catch{}clearTimeout(t);if(!db||!id)return goLocal();const b='data/users/'+id;return attach(db,{tx:b+'/ledger/entries',set:b+'/setup',rc:b+'/ledger/receipts'},goLocal)}
  if(!canSync)return goLocal();
  try{await new Promise((ok,no)=>{const e=document.createElement('script');e.src='lib/cloud.js';e.onload=ok;e.onerror=no;document.head.append(e)});
-  Cloud.init(window.TP_SYNC,u=>{acct.busy=false;acct.user=u;if(u){const b='users/'+u.id;attach(Cloud.db,{tx:b+'/entries',set:b+'/meta/setup',rc:b+'/receipts'},goLocal)}else if(mode==='load')goLocal();else if(view==='setup')render()},bad)}catch{goLocal()}
+  Cloud.init(window.TP_SYNC,u=>{acct.busy=false;acct.user=u;if(u){const b='users/'+u.id;attach(Cloud.db,{tx:b+'/entries',set:b+'/meta/setup',rc:b+'/receipts'},goLocal)}else if(mode==='load')goLocal();else if(inSetup())render()},bad)}catch{goLocal()}
 }
 const AUTH={'auth/invalid-credential':'That email and password don’t match an account.','auth/wrong-password':'That email and password don’t match an account.','auth/user-not-found':'That email and password don’t match an account.','auth/email-already-in-use':'There’s already an account with that email. Sign in instead.','auth/weak-password':'Choose a longer password, at least 6 characters.','auth/invalid-email':'That doesn’t look like an email address.','auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'No connection. Check your internet and try again.'};
 async function auth(how){const e=$('acmail').value.trim(),p=$('acpass')?.value||'';if(!e||(how!=='reset'&&!p)){$('acmsg').textContent=how==='reset'?'Enter your email first.':'Enter your email and password.';return}
  $('acmsg').textContent='One moment…';try{await Cloud[how](e,p);if(how==='reset')$('acmsg').textContent='If that email has an account, a reset link is on its way.'}catch(x){if($('acmsg'))$('acmsg').textContent=AUTH[x?.code]||'That didn’t work. Try again in a moment.'}}
 
 // ---------- add and edit
-function chips(){$('cats').innerHTML=Object.entries(CATS).filter(([,c])=>c.t===draft.type).map(([k,c])=>`<label><input type="radio" name="cat" id="c-${k}" value="${k}" ${draft.cat===k?'checked':''}><span>${svg(IC[k])}${c.n}</span></label>`).join('')}
+function chips(){$('cats').innerHTML=shown(draft.type,draft.cat).map(k=>[k,CATS[k]]).map(([k,c])=>`<label><input type="radio" name="cat" id="c-${k}" value="${k}" ${draft.cat===k?'checked':''}><span>${svg(icon(k))}${esc(c.n)}</span></label>`).join('')}
 function shape(){
  const k=CATS[draft.cat]?.k,inn=draft.type==='in',mi=draft.cat==='miles';
  for(const b of $('ty').children)b.setAttribute('aria-pressed',b.dataset.t===draft.type);
@@ -80,7 +91,7 @@ function milesNow(){const m=num($('amount').value),d=$('date').value||today();if
  const id='~',a=Tax.withMiles([...raw().filter(e=>e.id!==draft.id),{id,cat:'miles',type:'out',miles:m,veh:$('veh').value,date:d,made:draft.made||Date.now()}]).find(e=>e.id===id).amount;$('mcalc').textContent=`= ${money(a,'GBP',2)} claim`}
 function open(type,e){
  if(!ready())return toast('Still loading your entries');
- draft=e?{share:100,...e,...(e.cat==='miles'?{amount:e.miles}:{})}:{type,cat:ui['cat_'+type]||(type==='in'?'lesson':'travel'),cur:ui.cur||'GBP',src:ui.src||'UK',date:today(),share:100};
+ draft=e?{share:100,...e,...(e.cat==='miles'?{amount:e.miles}:{})}:{type,cat:usual(type),cur:usualCur(),src:usualSrc(),date:today(),share:100};
  fill();if(draft.rc){const d0=draft;RC.get(draft.rc).then(x=>{if(draft===d0&&/^data:image\//.test(x||'')&&!d0.rcNew){d0.rcSrc=x;shape()}},()=>{})}if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('amount').focus({preventScroll:true})
 }
 function fill(){chips();$('err').textContent='';for(const f of['amount','tax','si','share','desc','date'])$(f).value=draft[f]||'';$('veh').value=draft.veh||'car';$('rep').value=draft.rep||'';$('rcfile').value='';shape()}
@@ -90,7 +101,7 @@ let saving=false;async function save(more){
  const m=!(a>0)?[draft.cat==='miles'?'Enter how many miles.':'Enter an amount above zero.','amount']:!draft.date?['Choose a date.','date']:draft.type==='in'&&!(t>=0&&t<=a)?['Tax taken off can’t be more than the amount.','tax']:k==='wage'&&!(si>=0&&si<=a)?['Social insurance can’t be more than the amount.','si']:k==='exp'&&draft.cat!=='miles'&&!(sh>0&&sh<=100)?['Business share must be between 1 and 100.','share']:null;
  if(m){$('err').textContent=m[0];$(m[1]).focus({preventScroll:m[1]==='amount'});$('dlg').scrollTo(0,m[1]==='amount'?0:$('dlg').scrollTop);return}
  const e={id:draft.id||crypto.randomUUID(),type:draft.type,cat:draft.cat,amount:a,cur:draft.cur,date:draft.date,src:k==='si'?'CY':draft.src,desc:draft.desc.trim(),made:draft.made||Date.now()};
- if(e.type==='in'&&t)e.tax=t;if(k==='wage'&&si)e.si=si;if(k==='exp')e.share=sh||100;if(e.cat==='miles'){e.miles=a;e.veh=draft.veh;e.cur='GBP';e.share=100;e.amount=Tax.withMiles([...raw().filter(x=>x.id!==e.id),e]).find(x=>x.id===e.id).amount}
+ if(CATS[e.cat].base)e.base=CATS[e.cat].base;if(e.type==='in'&&t)e.tax=t;if(k==='wage'&&si)e.si=si;if(k==='exp')e.share=sh||100;if(e.cat==='miles'){e.miles=a;e.veh=draft.veh;e.cur='GBP';e.share=100;e.amount=Tax.withMiles([...raw().filter(x=>x.id!==e.id),e]).find(x=>x.id===e.id).amount}
  const d1=draft,old=d1.id&&tx.get(d1.id)?.rc;if(draft.rc)e.rc=draft.rc;if(draft.imp)e.imp=draft.imp;
  if(draft.rcNew&&e.type==='out'){saving=true;$('save').textContent='Saving…';const id=crypto.randomUUID();try{await RC.put(id,draft.rcNew);e.rc=id}catch{$('err').textContent='The photo couldn’t be saved. Try again, or remove it and save without.';$('dlg').scrollTo(0,0);return}finally{saving=false;$('save').textContent='Save'}}
  if(old&&old!==e.rc)RC.del(old);
@@ -125,7 +136,7 @@ function status(r,d){const v=r.balance;return!r.count?'No entries in this year y
 const total=(n,r,c,d,f)=>`<div class="read"><p>${f?FLAG[f]:''}${n?n+(r.balance<0?' refund':' tax to pay'):r.balance<0?'Refund':'Tax to pay'}</p><b>${money(Math.abs(r.balance),c,0)}</b><span class="pill">${status(r,d)}</span></div>`;
 const other=(k,n,r,c,d)=>`<button class="other" data-go="${k==='uk'?'uk':'cyprus'}">${FLAG[k.toUpperCase()]}<span><strong>${n} ${r.balance<0?'refund':'tax to pay'}</strong><small class="mut">${status(r,d)}</small></span><b>${money(Math.abs(r.balance),c,0)}</b></button>`;
 function late(r){return Y===2025&&r.s.res==='cy'&&r.cy.mustFile&&days('2026-11-30')<0}
-function row(e){const c=CATS[e.cat];return`<button class="row" data-id="${esc(e.id)}">${tile(e.cat)}<b>${esc(e.desc||c.n)}</b><span class="n ${e.type==='out'?'out':''}">${e.type==='out'?'−':'+'}${money(e.amount,e.cur,2)}</span><small>${e.desc?c.n:''}${e.src!=='UK'?(e.desc?', ':'')+CTRY[e.src]:''}${e.share<100?`, ${e.share}% business`:''}${e.cat==='miles'?`, ${nf(e.miles,e.miles%1?1:0)} miles`:''}${e.rc?', receipt':''}</small><small>${day(e.date)}</small></button>`}
+function row(e){const c=CATS[e.cat];return`<button class="row" data-id="${esc(e.id)}">${tile(e.cat)}<b>${esc(e.desc||c.n)}</b><span class="n ${e.type==='out'?'out':''}">${e.type==='out'?'−':'+'}${money(e.amount,e.cur,2)}</span><small>${e.desc?esc(c.n):''}${e.src!=='UK'?(e.desc?', ':'')+CTRY[e.src]:''}${e.share<100?`, ${e.share}% business`:''}${e.cat==='miles'?`, ${nf(e.miles,e.miles%1?1:0)} miles`:''}${e.rc?', receipt':''}</small><small>${day(e.date)}</small></button>`}
 function home(){
  const r=calc(),y=YEARS[Y],cyMain=r.s.res==='cy',c=cyMain?'EUR':'GBP',w=cyMain?y.cy:y.uk,L=Tax.within(list(),w).filter(e=>e.cat!=='si');
  const v=e=>toCur(e.amount,e.cur,c,e.date,r.s)*(e.type==='out'?(e.share??100)/100:1),inn=L.filter(e=>e.type==='in').reduce((t,e)=>t+v(e),0),out=L.filter(e=>e.type==='out').reduce((t,e)=>t+v(e),0);
@@ -227,36 +238,126 @@ function account(){
  if(!canSync)return'';
  if(acct.user)return`<div class="panel"><h2 style="margin-bottom:8px">Syncing is on</h2><p style="margin-bottom:12px">Signed in as <b>${esc(acct.user.email)}</b>.</p><button class="ghost" data-ac="out">Sign out</button></div>`;
  return`<div class="panel"><h2 style="margin-bottom:8px">Sync your phone and Mac</h2><p style="margin-bottom:14px;max-width:60ch">Use the same account on each device. Entries already in this browser move into it.</p><form id="acform"><label class="f"><span>Email</span><input id="acmail" type="email" autocomplete="username" autocapitalize="none"></label><label class="f"><span>Password</span><input id="acpass" type="password" autocomplete="current-password"></label><p class="err" id="acmsg" role="status"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="key">Sign in</button><button type="button" class="ghost" data-ac="signUp">Create account</button><button type="button" data-ac="reset">Forgot password</button></div></form></div>`}
+const CHEV='<svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const sel=(id,attr,v,opts)=>`<select id="${id}" ${attr}>${opts.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(v??'')?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const page=(t,body,x='')=>`<div class="hero" style="padding-bottom:20px"><div class="w"><a class="back" href="#setup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Setup</a><div class="top"><h1>${t}</h1>${x}</div></div></div><div class="w body"><div class="narrow">${body}</div></div>`;
 function setup(){
- const s=set.years?.[Y]||{},y=YEARS[Y],o=(v,c,n)=>`<option value="${v}" ${v===c?'selected':''}>${n}</option>`;
- return`<div class="hero" style="padding-bottom:24px"><div class="w"><h1>Setup</h1></div></div><div class="w body"><div class="panel"><h2 style="margin-bottom:14px">For UK ${y.ukn} and Cyprus ${y.cyn}</h2>
- <label class="f"><span>Where are you tax resident?</span><select id="res" data-ys="res">${o('uk',s.res||'uk','UK')}${o('cy',s.res||'uk','Cyprus')}</select><small>This changes everything else. If both countries count you as resident, the treaty decides by where you have a permanent home, then where your life is centred, then where you usually live. Pick that one.</small></label>
+ const s=set.years?.[Y]||{},y=YEARS[Y],n=k=>(set[k]||[]).length,ct=(a,w,p)=>a?`${a} ${a===1?w:p}`:'',L=[
+ ['tax','Tax details','Resident in '+(s.res==='cy'?'Cyprus':'the UK')+' for '+(s.res==='cy'?y.cyn:y.ukn),'<path d="M6 2h9l4 4v16H6zM9 12h7M9 16h7M9 8h3"/>'],
+ ['cats','Categories',[ct(n('cats'),'of your own','of your own'),ct(n('hide'),'hidden','hidden')].filter(Boolean).join(', ')||'Add, rename or hide',IC.sale],
+ ['entry','Adding entries',set.def&&Object.values(set.def).some(Boolean)?'Your usual choices are set':'Starts with what you chose last time','<path d="M12 5v14M5 12h14"/>'],
+ ['rules','Bank import rules',ct(n('rules'),'rule','rules')||'Sort payees automatically',IC.bank],
+ ...(n('repeats')?[['repeat','Repeating entries',ct(n('repeats'),'entry','entries'),'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>']]:[]),
+ ['me','Your details',set.me?.name||set.me?.biz||'Shown on the accountant PDF','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+ ['dates','Deadline reminders','Add tax dates to your calendar','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+ ['look','Look and start page',({light:'Light',dark:'Dark'})[ui.theme]||'Matches your device','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'],
+ ...(canSync?[['sync','Sync',acct.user?'On, '+acct.user.email:'Off','<path d="M7 18a5 5 0 0 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8z"/>']]:[]),
+ ['data','Your data','Backup, restore and delete','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/>']];
+ return`<div class="hero" style="padding-bottom:20px"><div class="w"><h1>Setup</h1></div></div><div class="w body"><nav2 class="menu">${L.map(([k,t,d,i])=>`<a href="#setup-${k}"><span class="ic">${svg(i)}</span><span><b>${t}</b><small>${esc(d)}</small></span>${CHEV}</a>`).join('')}</nav2></div>`.replace(/nav2/g,'div')}
+function setTax(){
+ const s=set.years?.[Y]||{},y=YEARS[Y],nb=(k,t,h,u)=>`<label class="f"><span>${t}</span><input id="${k}" data-ys="${k}" inputmode="decimal" autocomplete="off" value="${s[k]||''}" placeholder="0.00">${h?`<small>${h}</small>`:''}</label>`;
+ return page('Tax details',`<div class="panel"><h2 style="margin-bottom:14px">For UK ${y.ukn} and Cyprus ${y.cyn}</h2>
+ <label class="f"><span>Where are you tax resident?</span>${sel('res','data-ys="res"',s.res||'uk',[['uk','UK'],['cy','Cyprus']])}<small>This changes everything else. If both countries count you as resident, the treaty decides by where you have a permanent home, then where your life is centred, then where you usually live. Pick that one.</small></label>
  <label class="ck"><input type="checkbox" id="pe" data-ys="pe" ${s.pe?'checked':''}><span>I have a fixed place to work in the other country<small class="hint">A studio or room you use regularly. Without one, your lessons there are normally taxed only where you live. Gigs are taxed where you play.</small></span></label>
- <label class="f"><span>UK payments on account already made for ${y.ukn}, £</span><input id="poa" data-ys="poa" inputmode="decimal" autocomplete="off" value="${s.poa||''}" placeholder="0.00"></label>
- <div class="g2"><label class="f"><span>Personal pension paid in, £</span><input id="pension" data-ys="pension" inputmode="decimal" autocomplete="off" value="${s.pension||''}" placeholder="0.00"><small>What left your bank, before the provider adds tax relief.</small></label>
- <label class="f"><span>Gift Aid donations, £</span><input id="gift" data-ys="gift" inputmode="decimal" autocomplete="off" value="${s.gift||''}" placeholder="0.00"><small>What you gave, without the charity’s 25%.</small></label></div>
- <label class="f"><span>Self-employed losses from earlier UK years, £</span><input id="lossBf" data-ys="lossBf" inputmode="decimal" autocomplete="off" value="${s.lossBf||''}" placeholder="0.00"><small>From box 35 of your last return.</small></label>
+ ${nb('poa','UK payments on account already made for '+y.ukn+', £')}
+ <div class="g2">${nb('pension','Personal pension paid in, £','What left your bank, before the provider adds tax relief.')}${nb('gift','Gift Aid donations, £','What you gave, without the charity’s 25%.')}</div>
+ ${nb('lossBf','Self-employed losses from earlier UK years, £','From box 35 of your last return.')}
  <fieldset><legend>UK student loans you are repaying</legend><div class="chips">${[['sl1','Plan 1'],['sl2','Plan 2'],['sl4','Plan 4'],['sl5','Plan 5'],['slpg','Postgraduate']].map(([k,n])=>`<label><input type="checkbox" id="${k}" data-ys="${k}" ${s[k]?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
- ${['sl1','sl2','sl4','sl5'].some(k=>s[k])?`<label class="f"><span>Student loan taken from your pay, £</span><input id="slPaid" data-ys="slPaid" inputmode="decimal" autocomplete="off" value="${s.slPaid||''}" placeholder="0"><small>On your P60.</small></label>`:''}${s.slpg?`<label class="f"><span>Postgraduate loan taken from your pay, £</span><input id="pgPaid" data-ys="pgPaid" inputmode="decimal" autocomplete="off" value="${s.pgPaid||''}" placeholder="0"></label>`:''}
- <details ${s.cyLoss||s.cyGift||s.cyIns?'open':''}><summary>Cyprus deductions</summary><div style="padding-top:10px"><label class="f"><span>Self-employed losses from earlier Cyprus years, €</span><input id="cyLoss" data-ys="cyLoss" inputmode="decimal" autocomplete="off" value="${s.cyLoss||''}" placeholder="0.00"></label><label class="f"><span>Life insurance, pension and provident fund, €</span><input id="cyIns" data-ys="cyIns" inputmode="decimal" autocomplete="off" value="${s.cyIns||''}" placeholder="0.00"></label><label class="f"><span>Donations to approved charities, €</span><input id="cyGift" data-ys="cyGift" inputmode="decimal" autocomplete="off" value="${s.cyGift||''}" placeholder="0.00"><small>You need the receipts.</small></label></div></details>
+ ${['sl1','sl2','sl4','sl5'].some(k=>s[k])?nb('slPaid','Student loan taken from your pay, £','On your P60.'):''}${s.slpg?nb('pgPaid','Postgraduate loan taken from your pay, £'):''}
+ <details ${s.cyLoss||s.cyGift||s.cyIns?'open':''}><summary>Cyprus deductions</summary><div style="padding-top:10px">${nb('cyLoss','Self-employed losses from earlier Cyprus years, €')}${nb('cyIns','Life insurance, pension and provident fund, €')}${nb('cyGift','Donations to approved charities, €','You need the receipts.')}</div></details>
  ${Y===2026?`<label class="ck"><input type="checkbox" id="div26" data-ys="div26" ${s.div26?'checked':''}><span>My dividends came from 2026 or later profits<small class="hint">Cyprus charges 5% on these, and 17% on dividends from earlier profits.</small></span></label>`:''}
  </div><div class="panel"><h2 style="margin-bottom:14px">For every year</h2>
  <label class="ck"><input type="checkbox" id="dom" data-g="dom" ${set.dom===false?'':'checked'}><span>I am Cyprus-domiciled<small class="hint">Usually yes if your father was when you were born. It only matters in years you are Cyprus resident.</small></span></label>
- <label class="f"><span>Euros per £1 from January 2027</span><input id="fxNext" data-g="fxNext" inputmode="decimal" autocomplete="off" value="${set.fxNext||1.2003}"><small>Until December 2026 each entry uses HMRC’s official rate for its month. The Cyprus Tax Department may use slightly different rates.</small></label>
- </div>${(set.repeats||[]).length?`<div class="panel"><h2 style="margin-bottom:6px">Repeating entries</h2>${set.repeats.map(x=>`<div class="ln"><span><b>${esc(tplName(x.tpl))}</b><small class="mut" style="display:block">${EVERY[x.every]}, next ${day(x.next)}</small></span><button class="ghost" data-rstop="${esc(x.id)}">Stop</button></div>`).join('')}</div>`:''}${account()}<div class="panel"><h2 style="margin-bottom:10px">Your data</h2><p style="max-width:60ch">${mode==='db'&&!inClaude?'Entries are saved to your TaxPilot account and match on every device where you sign in. Changes made without a connection are sent when you’re back online.':mode==='db'?'Entries are saved to your Claude account and only you can see them on this page. Anyone else who opens TaxPilot starts with their own empty books.':inClaude?'Entries are kept in this browser only. Open TaxPilot signed in to Claude to save them properly.':'Entries are saved in this browser, on this device only. Clearing your browser’s data deletes them, so use Export CSV on the Entries page to keep a copy.'}</p></div></div>`}
+ <label class="f"><span>Euros per £1 from January 2027</span><input id="fxNext" data-g="fxNext" inputmode="decimal" autocomplete="off" value="${set.fxNext||1.2003}"><small>Until December 2026 each entry uses HMRC’s official rate for its month. The Cyprus Tax Department may use slightly different rates.</small></label></div>`)}
+let ct='in';
+function setCats(){
+ const hid=set.hide||[],L=Object.keys(CATS).filter(k=>CATS[k].t===ct&&!CATS[k].gone);
+ return page('Categories',`<div class="panel"><p class="mut" style="margin-bottom:8px">Tap a name to change it. Renaming or hiding a category never changes your tax or your old entries.</p>
+ ${L.map(k=>{const c=CATS[k],h=hid.includes(k);return`<div class="cat ${h?'hid':''}">${tile(k)}<input id="cn-${esc(k)}" data-cn="${esc(k)}" value="${esc(c.n)}" maxlength="40" autocomplete="off" aria-label="Name of ${esc(c.n)}"><button ${c.base?`data-cdel="${esc(k)}"`:`data-chide="${k}"`}>${c.base?'Delete':h?'Show':'Hide'}</button>${c.base?`<small>Counts as ${esc(ORIG[c.base])} on your return</small>`:c.n!==ORIG[k]?`<small>Counts as ${ORIG[k]} on your return</small>`:''}</div>`}).join('')}
+ <div class="addrow"><label class="f"><span>New category</span><input id="newcat" maxlength="40" autocomplete="off" placeholder="${ct==='in'?'Workshops':'Strings'}"></label><label class="f"><span>Counts as</span>${sel('newbase','','',BASES.filter(k=>CATS[k].t===ct).map(k=>[k,ORIG[k]]))}</label><button class="key" data-cadd="1">Add</button></div><p class="err" id="cerr" role="alert"></p></div>`,
+ `<div class="seg" role="group" aria-label="Show">${[['in','Income'],['out','Expenses']].map(([k,n])=>`<button data-ct="${k}" aria-pressed="${ct===k}">${n}</button>`).join('')}</div>`)}
+function setEntry(){
+ const d=set.def||{},L=['','Same as last time'],c=t=>[L,...shown(t,d[t]).map(k=>[k,CATS[k].n])];
+ return page('Adding entries',`<div class="panel"><p class="mut" style="margin-bottom:14px">What’s already chosen when you press Add. You can still change it each time.</p>
+ <label class="f"><span>Currency</span>${sel('d-cur','data-def="cur"',d.cur,[L,['GBP','£ Pounds'],['EUR','€ Euros']])}</label><label class="f"><span>Country</span>${sel('d-src','data-def="src"',d.src,[L,...Object.entries(CTRY)])}</label>
+ <label class="f"><span>Income category</span>${sel('d-in','data-def="in"',d.in,c('in'))}</label><label class="f"><span>Expense category</span>${sel('d-out','data-def="out"',d.out,c('out'))}</label></div>`)}
+function setRules(){
+ const R=set.rules||[],nm=k=>k==='skip'?'Always leave out':CATS[k]?.n||'Category no longer exists',o=[['skip','Always leave out'],...choices('in').map(k=>[k,'Income: '+CATS[k].n]),...choices('out').map(k=>[k,'Expense: '+CATS[k].n])];
+ return page('Bank import rules',`<div class="panel"><p class="mut" style="margin-bottom:8px">When you import a statement, any line containing the text is sorted for you. You still check it before it’s added. If two rules match, the higher one wins.</p>
+ ${R.map(x=>`<div class="ln"><span><b>${esc(x.text)}</b><small class="mut" style="display:block">${esc(nm(x.cat))}</small></span><button class="ghost" data-rdel="${esc(x.id)}">Delete</button></div>`).join('')||'<p>No rules yet.</p>'}
+ <div class="addrow"><label class="f"><span>If it contains</span><input id="rtext" maxlength="60" autocomplete="off" placeholder="TFL"></label><label class="f"><span>Then</span>${sel('rcat','','',o)}</label><button class="key" data-rnew="1">Add</button></div><p class="err" id="rerr" role="alert"></p></div>`)}
+const setRepeat=()=>page('Repeating entries',`<div class="panel">${(set.repeats||[]).map(x=>`<div class="ln"><span><b>${esc(tplName(x.tpl))}</b><small class="mut" style="display:block">${EVERY[x.every]}, next ${day(x.next)}</small></span><button class="ghost" data-rstop="${esc(x.id)}">Stop</button></div>`).join('')||'<p>Nothing repeats. Choose “Repeats” when you add an entry.</p>'}</div>`);
+const setMe=()=>page('Your details',`<div class="panel"><p class="mut" style="margin-bottom:14px">Shown at the top of the accountant PDF. Leave any of them blank.</p>${[['name','Full name','','name'],['biz','Business or stage name','','organization'],['utr','UK tax reference (UTR)','10 digits, on letters from HMRC.','off'],['tic','Cyprus tax number (TIC)','','off']].map(([k,t,h,a])=>`<label class="f"><span>${t}</span><input id="me-${k}" data-me="${k}" maxlength="80" autocomplete="${a}" value="${esc(set.me?.[k])}">${h?`<small>${h}</small>`:''}</label>`).join('')}</div>`);
+const LEAD={30:'A month before',14:'2 weeks before',7:'A week before',1:'The day before'};
+function deadlines(){const a=[];for(const[k,y]of Object.entries(YEARS)){a.push(['UK',y.ukDue,`UK tax return ${y.ukn}: file online and pay`,'uk-'+k],['UK',(+k+2)+'-07-31',`UK second payment on account ${+k+1}/${String(+k+2).slice(2)}, if you have one`,'poa-'+k],['CY',y.cyDue,`Cyprus tax return ${y.cyn}: file and pay`,'cy-'+k])}return a.filter(x=>x[1]>=today()).sort((x,y)=>x[1].localeCompare(y[1]))}
+function setDates(){
+ const w=ui.cal||{UK:1,CY:1,lead:[14,1]},L=deadlines().filter(x=>w[x[0]]);
+ return page('Deadline reminders',`<div class="panel"><fieldset><legend>Which returns</legend><div class="chips">${['UK','CY'].map(k=>`<label><input type="checkbox" id="cal-${k}" data-cal="${k}" ${w[k]?'checked':''}><span>${FLAG[k]}${CTRY[k]}</span></label>`).join('')}</div></fieldset>
+ <fieldset><legend>Remind me at 9am</legend><div class="chips">${Object.entries(LEAD).reverse().map(([k,n])=>`<label><input type="checkbox" id="lead-${k}" data-lead="${k}" ${w.lead.includes(+k)?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
+ ${L.map(x=>`<div class="ln"><span>${FLAG[x[0]]} &nbsp;${x[2]}</span><b>${long(x[1])}</b></div>`).join('')||'<p class="mut">No dates chosen.</p>'}
+ ${dl?`<div class="btns" style="margin-top:16px"><button class="key" data-ics="1" ${L.length&&w.lead.length?'':'disabled'}>Get calendar file</button></div><p class="mut" style="margin-top:12px">Open the file on your phone or Mac and choose Add. The dates don’t update by themselves, and Cyprus sometimes moves its deadline, so check nearer the time.</p>`:''}</div>`)}
+function ics(){
+ const w=ui.cal||{UK:1,CY:1,lead:[14,1]},x=t=>t.replace(/[\\;,]/g,'\\$&'),st=new Date().toISOString().replace(/[-:]|\.\d+/g,''),d8=s=>s.replace(/-/g,''),nx=s=>{const d=dt(s);d.setDate(d.getDate()+1);return d8(iso(d))};
+ const f=l=>{const o=[];while(new TextEncoder().encode(l).length>73){let n=60;o.push(l.slice(0,n));l=' '+l.slice(n)}return[...o,l].join('\r\n')};
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TaxPilot//EN','CALSCALE:GREGORIAN',...deadlines().filter(q=>w[q[0]]).flatMap(q=>['BEGIN:VEVENT','UID:'+q[3]+'@taxpilot','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+d8(q[1]),'DTEND;VALUE=DATE:'+nx(q[1]),'SUMMARY:'+x(q[2]),'TRANSP:TRANSPARENT',...w.lead.flatMap(n=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(q[2]),`TRIGGER:-P${n>1?n-1+'D':''}T15H`,'END:VALARM']),'END:VEVENT']),'END:VCALENDAR',''].map(f).join('\r\n')}
+const setLook=()=>page('Look and start page',`<div class="panel"><label class="f"><span>Light or dark</span>${sel('u-theme','data-ui="theme"',ui.theme,[['','Match my device'],['light','Light'],['dark','Dark']])}</label>
+ <label class="f"><span>Open on</span>${sel('u-start','data-ui="start"',ui.start,[['','Home'],['entries','Entries'],['uk','UK return'],['cyprus','Cyprus return'],['reports','Reports']])}</label>
+ <label class="f"><span>Tax year when it opens</span>${sel('u-startY','data-ui="startY"',ui.startY,[['','The one I used last'],['now','The year we’re in now'],...Object.entries(YEARS).map(([k,y])=>[k,y.ukn])])}</label><p class="mut">These apply to this device only.</p></div>`);
+const setSync=()=>page('Sync',account()||'<div class="panel"><p>Syncing isn’t available here.</p></div>');
+// ---------- backup, restore, delete
+let restore=null,sure=false;
+function setData(){
+ const n=tx.size,rc=raw().filter(e=>e.rc).length,E=(a,w)=>`${a} ${a===1?w[0]:w[1]}`,en=['entry','entries'],ph=['receipt','receipts'];
+ return page('Your data',`<div class="panel"><h2 style="margin-bottom:8px">Where it’s kept</h2><p>${mode==='db'&&!inClaude?'Entries are saved to your TaxPilot account and match on every device where you sign in. Changes made without a connection are sent when you’re back online.':mode==='db'?'Entries are saved to your Claude account and only you can see them on this page. Anyone else who opens TaxPilot starts with their own empty books.':inClaude?'Entries are kept in this browser only. Open TaxPilot signed in to Claude to save them properly.':'Entries are saved in this browser, on this device only. Clearing your browser’s data deletes them, so save a backup now and then.'}</p></div>
+ ${dl?`<div class="panel"><h2 style="margin-bottom:8px">Back up</h2><p style="margin-bottom:14px">One file with ${E(n,en)}, ${E(rc,ph)} and your settings. It isn’t locked with a password, so keep it somewhere private.</p><button class="key" data-bk="1" ${n||Object.keys(set).length?'':'disabled'}>Save backup</button></div>`:''}
+ <div class="panel"><h2 style="margin-bottom:8px">Restore</h2>${restore?.ok?`<p style="margin-bottom:14px">This backup from <b>${long(restore.date)}</b> has ${E(restore.tx.length,en)} and ${E(Object.keys(restore.rc).length,ph)}. You have ${E(n,en)} here now.</p><div class="btns"><button class="key" data-rs="add">Add what’s missing</button>${n?'<button class="ghost" data-rs="swap">Replace everything</button>':''}<button data-rs="x">Cancel</button></div><p class="mut" style="margin-top:12px">“Add what’s missing” keeps what you have and adds the rest.${n?' “Replace everything” deletes what’s here first.':''}</p>`:`<p style="margin-bottom:14px">Load a backup you saved here, or from another device.</p><label class="btn ghost">Choose backup file<input type="file" id="bkfile" accept=".json,application/json"></label>${restore?.err?`<p class="err" style="margin-top:10px">${restore.err}</p>`:''}`}<p class="mut" id="rsmsg" role="status"></p></div>
+ <div class="panel"><h2 style="margin-bottom:8px">Delete everything</h2>${sure?`<p style="margin-bottom:14px"><b>Delete ${E(n,en)}, ${E(rc,ph)} and all settings?</b> This can’t be undone.${mode==='db'&&!inClaude?' They go from every device you sync. Your sign-in stays.':''}</p><div class="btns"><button class="danger" data-wipe="go">Yes, delete everything</button><button class="ghost" data-wipe="x">Keep my data</button></div>`:'<p style="margin-bottom:14px">Removes every entry, receipt and setting. Save a backup first if you might want them again.</p><button class="ghost" data-wipe="ask">Delete all my data</button>'}</div>`)}
+async function backup(b){const o=b.textContent;b.disabled=true;b.textContent='Preparing…';let miss=0;try{const rc={};for(const e of raw())if(e.rc){const x=await RC.get(e.rc).catch(()=>0);x?rc[e.rc]=x:miss++}await dl.save({filename:'TaxPilot backup '+today()+'.json',data:new Blob([JSON.stringify({app:'TaxPilot',v:1,date:today(),tx:raw(),set,rc})],{type:'application/json'})});if(miss)toast(`Saved, but ${miss} ${miss===1?'receipt':'receipts'} couldn’t be read.`)}catch(e){if(e?.code!=='declined')toast('The backup wasn’t saved. Try again.')}if(b.isConnected){b.disabled=false;b.textContent=o}}
+// only fields TaxPilot knows are taken from the file, each checked for type
+const ID=/^[\w-]{1,80}$/;
+function cleanEntry(e){
+ if(!e||!ID.test(e.id)||!/^\d{4}-\d\d-\d\d$/.test(e.date)||!(e.amount>=0)||!isFinite(e.amount)||!(ORIG[e.cat]||(ID.test(e.cat)&&BASES.includes(e.base)))||!['GBP','EUR'].includes(e.cur)||!CTRY[e.src])return null;
+ const t=CATS[ORIG[e.cat]?e.cat:e.base].t,o={id:e.id,type:t,cat:e.cat,amount:+e.amount,cur:e.cur,date:e.date,src:e.src,desc:String(e.desc??'').slice(0,80),made:+e.made||Date.now()};
+ if(!ORIG[e.cat])o.base=e.base;for(const k of['tax','si','share','miles'])if(typeof e[k]==='number'&&e[k]>=0)o[k]=e[k];if(e.veh==='car'||e.veh==='moto')o.veh=e.veh;for(const k of['rc','imp'])if(ID.test(e[k]||''))o[k]=e[k];return o}
+function cleanSet(x){
+ const o={},S=(v,n=80)=>String(v??'').slice(0,n),arr=v=>Array.isArray(v)?v:[];if(!x||typeof x!=='object')return o;
+ if(x.dom===false)o.dom=false;if(x.fxNext>.5&&x.fxNext<3)o.fxNext=+x.fxNext;
+ for(const y in YEARS)if(x.years?.[y]){const q={};for(const[k,v]of Object.entries(x.years[y]))if(/^\w{1,12}$/.test(k)&&(typeof v==='number'||typeof v==='boolean'||v==='uk'||v==='cy'))q[k]=v;(o.years||={})[y]=q}
+ o.cats=arr(x.cats).filter(c=>ID.test(c?.id)&&!ORIG[c.id]&&BASES.includes(c.base)).map(c=>({id:c.id,n:S(c.n,40),base:c.base}));const known=k=>ORIG[k]||o.cats.some(c=>c.id===k);
+ o.hide=arr(x.hide).filter(k=>ORIG[k]);o.names={};for(const k of BUILT)if(x.names?.[k])o.names[k]=S(x.names[k],40);
+ o.rules=arr(x.rules).filter(q=>ID.test(q?.id)&&q.text&&(q.cat==='skip'||known(q.cat))).map(q=>({id:q.id,text:S(q.text,60),cat:q.cat}));
+ o.def={};for(const[k,ok]of[['cur',v=>['GBP','EUR'].includes(v)],['src',v=>CTRY[v]],['in',known],['out',known]])if(x.def?.[k]&&ok(x.def[k]))o.def[k]=x.def[k];
+ o.me={};for(const k of['name','biz','utr','tic'])if(x.me?.[k])o.me[k]=S(x.me[k]);
+ o.repeats=arr(x.repeats).map(q=>{const t=cleanEntry({...q?.tpl,id:'x',date:'2025-01-01'});if(!t||!ID.test(q.id)||!EVERY[q.every]||!/^\d{4}-\d\d-\d\d$/.test(q.next)||!(q.day>=1&&q.day<=31))return 0;const{id,date,made,rc,imp,...tpl}=t;return{id:q.id,tpl,every:q.every,day:+q.day,next:q.next}}).filter(Boolean);
+ for(const k in o)if(Array.isArray(o[k])?!o[k].length:o[k]&&typeof o[k]==='object'&&!Object.keys(o[k]).length)delete o[k];return o}
+async function readBackup(f){try{const x=JSON.parse(await f.text());if(x.app!=='TaxPilot'||!Array.isArray(x.tx))throw 0;const t=x.tx.map(cleanEntry),rc={};for(const[k,v]of Object.entries(x.rc||{}))if(ID.test(k)&&/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(v)&&v.length<245000)rc[k]=v;restore={ok:1,tx:t.filter(Boolean),bad:t.filter(e=>!e).length,set:cleanSet(x.set),rc,date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:today()}}catch{restore={err:'That isn’t a TaxPilot backup file.'}}render()}
+async function wipe(){
+ const ids=[...tx.keys()];let rc=raw().map(e=>e.rc).filter(Boolean);if(P)try{rc=[...new Set([...rc,...(await P.rc.get()).docs.map(d=>d.id)])]}catch{}
+ tx.clear();set={};stash();if(!P){await idb('readwrite',s=>s.clear()).catch(()=>{});return true}
+ const q=[...ids.map(i=>()=>queue(i,()=>retry(()=>col.doc(i).delete()))),...rc.map(i=>()=>retry(()=>P.rc.doc(i).delete())),()=>queue('set',()=>retry(()=>setDoc.delete()))],w=async()=>{for(let f;(f=q.shift());)await f()};
+ try{await Promise.all([w(),w(),w(),w()]);return true}catch(e){bad(e);return false}}
+async function runRestore(how){
+ const R=restore;$('rsmsg').textContent='Restoring…';for(const b of document.querySelectorAll('[data-rs]'))b.disabled=true;
+ if(how==='swap'&&!await wipe())return render();
+ const add=R.tx.filter(e=>!tx.has(e.id)),u=k=>{const a=set[k]||[],b=(R.set[k]||[]).filter(x=>!a.some(y=>(y.id||y)===(x.id||x)));return a.length||b.length?{[k]:[...a,...b]}:{}};
+ set={...R.set,...set,years:{...R.set.years,...set.years},names:{...R.set.names,...set.names},def:{...R.set.def,...set.def},me:{...R.set.me,...set.me},...u('cats'),...u('rules'),...u('repeats'),...u('hide')};
+ let fail=0;for(const e of add)if(e.rc){if(R.rc[e.rc])await RC.put(e.rc,R.rc[e.rc]).catch(()=>{fail++;delete e.rc});else delete e.rc}
+ restore=null;saveSet();await putMany(add);render();toast(`Restored ${add.length} ${add.length===1?'entry':'entries'}.${fail?` ${fail} receipts couldn’t be saved.`:''}${R.bad?` ${R.bad} damaged lines were left out.`:''}`)}
 
 // ---------- bank import
-const INC=['lesson','gig','sale','rent','interest','dividend'],EXP=Object.keys(CATS).filter(k=>CATS[k].t==='out'&&k!=='miles');
+const choices=(t,keep)=>shown(t,keep).filter(k=>k!=='wage'&&k!=='miles');
+// your own rules come first, then what you chose for that payee before
+const rule=(desc,t)=>{const d=Bank.norm(desc),x=(set.rules||[]).find(x=>d.includes(Bank.norm(x.text))&&(x.cat==='skip'||CATS[x.cat]?.t===t));return x?.cat};
 async function loadBank(file){
  const f=Bank.read(Bank.decode(await file.arrayBuffer()));
  if(/\.(xlsx?|pdf|numbers)$/i.test(file.name)||!f.rows.length||f.rows.length<1||f.cols.length<2){imp={err:'TaxPilot can’t read that file. In your online banking, choose CSV as the download format.'};return render(true)}
- imp={name:file.name,f,map:f.map,src:ui.src||'UK',cur:f.cur||ui.cur||'GBP',pick:{},off:{}};sortBank();render(true)}
+ imp={name:file.name,f,map:f.map,src:usualSrc(),cur:f.cur||usualCur(),pick:{},off:{}};sortBank();render(true)}
 function sortBank(){
  const g=Bank.lines(imp.f,imp.map),seen={},hist={};raw().forEach(e=>{const k=[e.date,e.type,e.amount.toFixed(2),e.cur].join();seen[k]=(seen[k]||0)+1});
  raw().sort((a,b)=>(a.made||0)-(b.made||0)).forEach(e=>{if(e.desc&&e.cat!=='wage'&&e.cat!=='miles')hist[e.type+Bank.key(e.desc)]=e.cat});
  const by={};g.lines.forEach((l,i)=>{l.i=i;l.cur??=imp.cur;const k=[l.date,l.type,l.amount.toFixed(2),l.cur].join();if(seen[k]>0){seen[k]--;l.dup=true}const b=l.type+Bank.key(l.desc);(by[b]||=[]).push(l)});
- imp.lines=g.lines;imp.skipped=g.skipped;imp.groups=Object.entries(by).map(([k,a])=>({k,a,type:a[0].type,name:a[0].desc||'No description',sum:a.reduce((t,l)=>t+l.amount,0),hint:Bank.hint(a[0].desc,a[0].type)})).sort((a,b)=>b.sum-a.sum);
- imp.off=Object.fromEntries(g.lines.filter(l=>l.dup).map(l=>[l.i,1]));imp.pick={};imp.groups.forEach(q=>{if(hist[q.k]&&q.a.some(l=>!l.dup))imp.pick[q.k]=hist[q.k]})}
+ imp.lines=g.lines;imp.skipped=g.skipped;imp.groups=Object.entries(by).map(([k,a])=>({k,a,type:a[0].type,name:a[0].desc||'No description',sum:a.reduce((t,l)=>t+l.amount,0),rule:rule(a[0].desc,a[0].type),hint:[Bank.hint(a[0].desc,a[0].type)].find(h=>h&&choices(a[0].type).includes(h))})).sort((a,b)=>b.sum-a.sum);
+ imp.off=Object.fromEntries(g.lines.filter(l=>l.dup).map(l=>[l.i,1]));imp.pick={};imp.groups.forEach(q=>{const c=q.rule||hist[q.k];if(c&&c!=='skip'&&CATS[c]&&q.a.some(l=>!l.dup))imp.pick[q.k]=c})}
 const chosen=()=>imp.groups.flatMap(q=>imp.pick[q.k]?q.a.filter(l=>!imp.off[l.i]).map(l=>[l,imp.pick[q.k]]):[]);
 const footText=()=>{const n=chosen().length;return n?`${n} of ${imp.lines.length} lines chosen`:'Choose a category for each line you want'};
 function importv(){
@@ -268,11 +369,11 @@ function importv(){
  <details ${L.length?'':'open'}><summary>Change the columns</summary><div class="g2" style="padding-top:8px">${col('date','Date')}${col('desc','Description')}${col('amount','Amount')}${col('debit','Money out')}${col('credit','Money in')}</div><label class="ck"><input type="checkbox" id="m-flip" data-map="flip" ${imp.map.flip?'checked':''}><span>Spending shows as a plus<small class="hint">Some credit cards do this.</small></span></label></details>
  <div class="g2" style="margin-top:10px"><fieldset><legend>Account currency</legend><div class="chips">${[['GBP','£'],['EUR','€']].map(([v,n])=>`<label><input type="radio" name="icur" id="ic-${v}" data-iset="cur" value="${v}" ${imp.cur===v?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset><fieldset><legend>Which country’s work</legend><div class="chips">${['UK','CY'].map(v=>`<label><input type="radio" name="isrc" id="is-${v}" data-iset="src" value="${v}" ${imp.src===v?'checked':''}><span>${FLAG[v]}${CTRY[v]}</span></label>`).join('')}</div></fieldset></div>
  <p class="mut">Salary isn’t in the list: your bank shows take-home pay, but your return needs the pay before tax. Add that from your payslip.</p>
- <div id="groups">${imp.groups.map((q,n)=>{const p=imp.pick[q.k],c=q.a[0].cur;return`<div class="grp ${p?'on':''} ${q.type==='out'?'o':''}" data-g="${n}"><div class="g"><div><b>${esc(q.name)}</b><small>${q.type==='in'?'+':'−'}${money(q.sum,c,2)}${q.a.length>1?`, ${q.a.length} lines`:', '+day(q.a[0].date)}${q.a.every(l=>l.dup)?', already added':''}</small>${q.hint&&!p?`<button class="use" data-hint="${n}">${CATS[q.hint].n}?</button>`:''}</div><select id="g-${n}" data-pick="${n}" aria-label="Category for ${esc(q.name)}">${opt('',p||'','Leave out')}${(q.type==='in'?INC:EXP).map(k=>opt(k,p,CATS[k].n)).join('')}</select></div>${q.a.length>1||q.a[0].dup?`<details><summary>See each line</summary>${q.a.map(l=>`<label class="ln ${l.dup?'dup':''}"><input type="checkbox" id="l-${l.i}" data-line="${l.i}" ${imp.off[l.i]?'':'checked'}><span>${day(l.date)}, ${esc(l.desc)}${l.dup?' (already added)':''}</span>${money(l.amount,l.cur,2)}</label>`).join('')}</details>`:''}</div>`}).join('')}</div>
+ <div id="groups">${imp.groups.map((q,n)=>{const p=imp.pick[q.k],c=q.a[0].cur;return`<div class="grp ${p?'on':''} ${q.type==='out'?'o':''}" data-g="${n}"><div class="g"><div><b>${esc(q.name)}</b><small>${q.type==='in'?'+':'−'}${money(q.sum,c,2)}${q.a.length>1?`, ${q.a.length} lines`:', '+day(q.a[0].date)}${q.a.every(l=>l.dup)?', already added':q.rule?', your rule':''}</small>${q.hint&&!p&&!q.rule?`<button class="use" data-hint="${n}">${esc(CATS[q.hint].n)}?</button>`:''}</div><select id="g-${n}" data-pick="${n}" aria-label="Category for ${esc(q.name)}">${opt('',p||'','Leave out')}${choices(q.type,p).map(k=>opt(k,p,esc(CATS[k].n))).join('')}</select></div>${q.a.length>1||q.a[0].dup?`<details><summary>See each line</summary>${q.a.map(l=>`<label class="ln ${l.dup?'dup':''}"><input type="checkbox" id="l-${l.i}" data-line="${l.i}" ${imp.off[l.i]?'':'checked'}><span>${day(l.date)}, ${esc(l.desc)}${l.dup?' (already added)':''}</span>${money(l.amount,l.cur,2)}</label>`).join('')}</details>`:''}</div>`}).join('')}</div>
  <div class="foot"><span id="ftxt">${footText()}</span><button class="key" data-im="go">Add</button></div></div>`}
 async function runImport(){
  const a=chosen();if(!a.length)return toast('Choose a category for at least one line.');const id=crypto.randomUUID(),now=Date.now();
- const es=a.map(([l,cat],n)=>{const e={id:crypto.randomUUID(),type:l.type,cat,amount:l.amount,cur:l.cur,date:l.date,src:cat==='si'?'CY':imp.src,desc:l.desc,made:now+n,imp:id};if(CATS[cat].k==='exp')e.share=100;return e});
+ const es=a.map(([l,cat],n)=>{const e={id:crypto.randomUUID(),type:l.type,cat,amount:l.amount,cur:l.cur,date:l.date,src:CATS[cat].k==='si'?'CY':imp.src,desc:l.desc,made:now+n,imp:id};if(CATS[cat].base)e.base=CATS[cat].base;if(CATS[cat].k==='exp')e.share=100;return e});
  imp=null;location.hash='entries';toast(`Added ${es.length} ${es.length===1?'entry':'entries'}.`,'Undo',()=>es.forEach(e=>del(e.id)));await putMany(es)}
 
 // ---------- reports
@@ -298,6 +399,7 @@ function reports(){
 async function pdf(btn){
  const old=btn.textContent;btn.textContent='Preparing…';btn.disabled=true;
  try{const r=figures(),y=YEARS[Y],b=[],m=n=>money(n,r.cur,2),tbl=(h,t,key)=>{const L=r.group(t,key).filter(x=>x.now>0);if(L.length)b.push({h2:h},{head:['Name','Entries','Total'],rows:[...L.map(x=>[x.k,String(x.n),m(x.now)]),['Total',String(L.reduce((a,x)=>a+x.n,0)),m(L.reduce((a,x)=>a+x.now,0))]],strong:[L.length],right:[1,2],w:{1:22,2:36}})};
+  const me=set.me||{},who2=[['Name',me.name],['Business name',me.biz],['UK tax reference (UTR)',me.utr],['Cyprus tax number (TIC)',me.tic]].filter(x=>x[1]);if(who2.length)b.push({rows:who2});
   b.push({rows:[['Money in',m(r.in)],['Money out',m(r.out)],['Left over',m(r.in-r.out)],['UK '+y.ukn+(r.c.uk.balance<0?' refund':' tax to pay'),money(Math.abs(r.c.uk.balance),'GBP',2)],['Cyprus '+y.cyn+(r.c.cy.balance<0?' refund':' tax to pay'),money(Math.abs(r.c.cy.balance),'EUR',2)]],strong:[2]});
   for(const[n,f,q]of[['UK tax return '+y.ukn,ukv,r.c.uk],['Cyprus tax return '+y.cyn,cyv,r.c.cy]])if(q.count){b.push({h1:n});cap=[];try{f();const i=cap.findIndex(x=>x.h2==='Assumptions and things to check'),nt=cap.splice(i,2);b.push({h2:'How it adds up'},...cap,...nt)}finally{cap=null}}
   b.push({h1:'Totals, '+r.name});tbl('Income by category','in',e=>CATS[e.cat].n);tbl('Income by client or employer','in',who);tbl('Expenses by category','out',e=>CATS[e.cat].n);
@@ -308,15 +410,15 @@ async function pdf(btn){
  if(btn.isConnected){btn.textContent=old;btn.disabled=false}}
 
 // ---------- plumbing
-const V={home,entries,uk:ukv,cyprus:cyv,setup,reports,import:importv};
+const V={home,entries,uk:ukv,cyprus:cyv,setup,reports,import:importv,'setup-tax':setTax,'setup-cats':setCats,'setup-entry':setEntry,'setup-rules':setRules,'setup-repeat':setRepeat,'setup-me':setMe,'setup-dates':setDates,'setup-look':setLook,'setup-sync':setSync,'setup-data':setData},inSetup=()=>view.startsWith('setup');
 function render(top){
- if(!ready())return;const keep=view==='setup'&&document.activeElement?.id;
+ if(!ready())return;applyCats();const keep=inSetup()&&document.activeElement?.id;
  if(view==='entries'&&!top&&$('list')){$('list').innerHTML=rows();if($('csv'))$('csv').hidden=!(dl&&tx.size)}else app.innerHTML=V[view]();
- if(keep&&app.querySelector('#'+keep))$(keep).focus({preventScroll:true});
+ if(keep&&$(keep)&&app.contains($(keep)))$(keep).focus({preventScroll:true});
  for(const b of $('yr').children)b.setAttribute('aria-pressed',+b.dataset.y===Y);
- for(const a of document.querySelectorAll('nav a,#gear')){const h=a.hash.slice(1);h===view||(a.id==='navret'&&view==='cyprus')||(h==='entries'&&view==='import')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+ for(const a of document.querySelectorAll('nav a,#gear')){const h=a.hash.slice(1);h===view||(h==='setup'&&inSetup())||(a.id==='navret'&&view==='cyprus')||(h==='entries'&&view==='import')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
  if(top)scrollTo(0,0)}
-const route=()=>{const h=location.hash.slice(1);view=V[h]?h:'home';render(true)};
+const route=()=>{const h=location.hash.slice(1);view=V[h]?h:V[ui.start]?ui.start:'home';restore=null;sure=false;render(true)};
 addEventListener('hashchange',route);
 $('yr').onclick=e=>{const b=e.target.closest('[data-y]');if(b){Y=+b.dataset.y;ui.y=Y;ls.set('tp-ui',ui);render(true)}};
 $('plus').onclick=()=>open(ui.last||'in');
@@ -324,6 +426,15 @@ app.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.rall||d.radd||d.rskip){const q=dueNow(),pick=d.rall?q:q.filter(z=>z.x.id===(d.radd||d.rskip)),es=d.rskip?[]:pick.flatMap(({x,d:ds})=>(d.rall?ds:ds.slice(0,1)).map(z=>fromRule(x,z)));pick.forEach(({x,d:ds})=>move(x.id,d.rall?ds.length:1));saveSet();if(es.length){putMany(es);toast(es.length===1?'Added.':`Added ${es.length} entries.`)}return}
  if(d.rstop){const o=set.repeats;set={...set,repeats:o.filter(x=>x.id!==d.rstop)};saveSet();toast('It won’t repeat any more.','Undo',()=>{set={...set,repeats:o};saveSet()});return}
+ if(d.ct){ct=d.ct;return render()}
+ if(d.chide){const h=set.hide||[],on=h.includes(d.chide);if(!on&&shown(ct).length<2)return toast('Keep at least one category showing.');set={...set,hide:on?h.filter(k=>k!==d.chide):[...h,d.chide]};return saveSet()}
+ if(d.cdel){const o=set;set={...set,cats:set.cats.filter(c=>c.id!==d.cdel),rules:(set.rules||[]).filter(x=>x.cat!==d.cdel)};saveSet();const n=raw().filter(e=>e.cat===d.cdel).length;return toast(n?`Deleted. ${n} ${n===1?'entry':'entries'} now ${n===1?'shows':'show'} as ${ORIG[CATS[d.cdel]?.base]||'the built-in category'}.`:'Deleted.','Undo',()=>{set=o;saveSet()})}
+ if(d.cadd){const n=$('newcat').value.trim();if(!n){$('cerr').textContent='Give it a name.';return $('newcat').focus()}if(Object.values(CATS).some(c=>c.t===ct&&!c.gone&&c.n.toLowerCase()===n.toLowerCase())){$('cerr').textContent='You already have a category with that name.';return}set={...set,cats:[...(set.cats||[]),{id:'u-'+crypto.randomUUID(),n,base:$('newbase').value}]};saveSet();return toast(n+' added.')}
+ if(d.rnew){const x=$('rtext').value.trim();if(Bank.norm(x).length<2){$('rerr').textContent='Type at least 2 letters from the bank line.';return $('rtext').focus()}set={...set,rules:[...(set.rules||[]),{id:crypto.randomUUID(),text:x,cat:$('rcat').value}]};saveSet();return toast('Rule added.')}
+ if(d.rdel){const o=set;set={...set,rules:set.rules.filter(x=>x.id!==d.rdel)};saveSet();return toast('Rule deleted.','Undo',()=>{set=o;saveSet()})}
+ if(d.ics){try{await dl.save({filename:'Tax deadlines.ics',data:new Blob([ics()],{type:'text/calendar;charset=utf-8'})})}catch(e){if(e?.code!=='declined')toast('The calendar file wasn’t saved. Try again.')}return}
+ if(d.bk)return backup(t);if(d.rs==='x'){restore=null;return render()}if(d.rs)return runRestore(d.rs);
+ if(d.wipe==='go'){t.disabled=true;t.textContent='Deleting…';const ok=await wipe();sure=false;render();if(ok)toast('Everything has been deleted.');return}if(d.wipe){sure=d.wipe==='ask';return render()}
  if(d.im==='x'){imp=null;location.hash='entries';return}if(d.im==='go')return runImport();if(d.hint!=null){setPick(+d.hint,imp.groups[d.hint].hint);$('g-'+d.hint).value=imp.groups[d.hint].hint;return}
  if(d.rt){rep={t:d.rt};return render()}if(d.rall2){rep.all=1;return render()}if(d.pdf)return pdf(t);
  if(d.ac==='out'){t.disabled=true;await Cloud.signOut();location.reload();return}if(d.ac)return auth(d.ac);
@@ -335,12 +446,18 @@ app.addEventListener('click',async e=>{
 const setPick=(n,v)=>{const q=imp.groups[n],el=document.querySelector(`[data-g="${n}"]`);if(v)imp.pick[q.k]=v;else delete imp.pick[q.k];el.classList.toggle('on',!!v);el.querySelector('.use')?.toggleAttribute('hidden',!!v);$('ftxt').textContent=footText()};
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='acform')auth('signIn')});
 app.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('list').innerHTML=rows()}});
-app.addEventListener('change',e=>{const t=e.target,D=t.dataset;if(t.id==='bankfile'){if(t.files[0])loadBank(t.files[0]).catch(()=>{imp={err:'TaxPilot can’t read that file.'};render(true)});return}
+app.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+ if(t.id==='bkfile'){if(t.files[0])readBackup(t.files[0]);return}
+ if(D.ui!=null){ui={...ui,[D.ui]:t.value};ls.set('tp-ui',ui);look();return}
+ if(D.cal||D.lead){const w=ui.cal||{UK:1,CY:1,lead:[14,1]};ui={...ui,cal:D.cal?{...w,[D.cal]:t.checked?1:0}:{...w,lead:t.checked?[...w.lead,+D.lead]:w.lead.filter(x=>x!==+D.lead)}};ls.set('tp-ui',ui);return render()}
+ if(D.def){set={...set,def:{...set.def,[D.def]:t.value}};return saveSet()}if(D.me){set={...set,me:{...set.me,[D.me]:t.value.trim()}};return saveSet(true)}
+ if(D.cn){const n=t.value.trim();if(ORIG[D.cn]){const m={...set.names};if(n&&n!==ORIG[D.cn])m[D.cn]=n;else delete m[D.cn];set={...set,names:m}}else set={...set,cats:set.cats.map(c=>c.id===D.cn&&n?{...c,n}:c)};saveSet(true);t.value=CATS[D.cn].n;return}
+if(t.id==='bankfile'){if(t.files[0])loadBank(t.files[0]).catch(()=>{imp={err:'TaxPilot can’t read that file.'};render(true)});return}
  if(D.pick!=null)return setPick(+D.pick,t.value);if(D.line!=null){if(t.checked)delete imp.off[D.line];else imp.off[D.line]=1;$('ftxt').textContent=footText();return}
  if(D.map){imp.map={...imp.map,[D.map]:t.type==='checkbox'?t.checked:+t.value};if(D.map==='amount'&&+t.value>=0)imp.map.debit=imp.map.credit=-1;if((D.map==='debit'||D.map==='credit')&&+t.value>=0)imp.map.amount=-1;sortBank();return render()}if(D.iset){imp[D.iset]=t.value;if(D.iset==='cur'){const p=imp.pick;sortBank();imp.pick={...imp.pick,...p}}return render()}
  const k=t.dataset.ys||t.dataset.g;if(!k)return;let v=t.type==='checkbox'?t.checked:t.value;if(t.type!=='checkbox'&&k!=='res'){v=num(v);if(!(v>=0)||(k==='fxNext'&&!(v>.5&&v<3))){toast('That doesn’t look like a valid number.');return render()}}
- if(t.dataset.ys)set={...set,years:{...set.years,[Y]:{...set.years?.[Y],[k]:v}}};else set={...set,[k]:v};saveSet()});
-$('ty').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==draft.type){read();draft.type=b.dataset.t;draft.cat=ui['cat_'+draft.type]||(draft.type==='in'?'lesson':'travel');chips();shape()}};
+ if(t.dataset.ys)set={...set,years:{...set.years,[Y]:{...set.years?.[Y],[k]:v}}};else set={...set,[k]:v};saveSet(t.type!=='checkbox'&&t.tagName!=='SELECT')});
+$('ty').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==draft.type){read();draft.type=b.dataset.t;draft.cat=usual(draft.type);chips();shape()}};
 $('cu').onclick=e=>{const b=e.target.closest('[data-c]');if(b){draft.cur=b.dataset.c;shape()}};
 $('cats').onchange=e=>{draft.cat=e.target.value;shape()};for(const f of['amount','date','veh'])$(f).addEventListener('input',()=>{if(draft?.cat==='miles')milesNow()});
 $('rcfile').onchange=async e=>{const f=e.target.files[0];if(!f||!draft)return;const d0=draft;$('rctxt').textContent='Preparing…';try{const x=await shrink(f);if(draft!==d0)return;read();draft.rcNew=draft.rcSrc=x;$('err').textContent=''}catch{if(draft===d0)$('err').textContent='That photo couldn’t be read. Try a JPEG or PNG.'}if(draft===d0)shape()};
@@ -350,6 +467,6 @@ $('again').onclick=()=>{if(!draft.id)return save(true);const o=tx.get(draft.id);
 $('dlg').addEventListener('close',()=>{draft=null;if(!$('toast').hidden)document.body.append($('toast'))});
 addEventListener('claude:export',e=>{if(view==='entries')e.detail.setRows('#list',list().map(x=>({Date:x.date,Type:x.type==='in'?'Income':'Expense',Category:CATS[x.cat].n,Description:x.desc||'',Amount:money(x.amount,x.cur,2),Country:CTRY[x.src]})))});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(draft)read();return{draft,q,filt,imp}});
-const start=d=>{if(d){q=d.q||'';filt=d.filt||'all';imp=d.imp||null}route();connect().then(()=>{if(d?.draft){const w=setInterval(()=>{if(!ready())return;clearInterval(w);draft=d.draft;fill();$('dlg').showModal()},100)}});window.claude?.use?.('downloads').then(x=>{dl=x;if(view==='entries')render()},()=>{})};
+const start=d=>{if(d){q=d.q||'';filt=d.filt||'all';imp=d.imp||null}route();connect().then(()=>{if(d?.draft){const w=setInterval(()=>{if(!ready())return;clearInterval(w);draft=d.draft;fill();$('dlg').showModal()},100)}});window.claude?.use?.('downloads').then(x=>{dl=x;if(view==='entries'||view==='reports'||inSetup())render()},()=>{})};
 hot?.ready?hot.ready(start):start(hot?.data);
 }

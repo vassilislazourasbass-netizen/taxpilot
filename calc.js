@@ -207,7 +207,7 @@
   }
 
   function both(tx, settings, Y) {
-    tx = withMiles(tx);
+    tx = withMiles(tx).map(e => e.base && CATS[e.base] ? { ...e, cat: e.base } : e);
     const s = { ...settings, ...(settings.years?.[Y] || {}) };
     if (s.res === 'cy') { const u = uk(tx, s, Y); return { uk: u, cy: cy(tx, s, Y, u.rates), s }; }
     const c = cy(tx, s, Y); return { uk: uk(tx, s, Y, c.rates), cy: c, s };
