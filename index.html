@@ -4,98 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TaxPilot</title>
-<meta name="claude:search" content="A bookkeeping and tax return app for people with UK and Cyprus income. You add income and expenses, see how much tax to set aside on a long tax-band scale, and get a UK Self Assessment and a Cyprus T.D.1 return worked out with figures to copy into each box. Grey instrument-panel look with an orange pointer. Like a small QuickBooks for personal tax.">
+<meta name="theme-color" content="#2540e8">
+<meta name="claude:search" content="A bookkeeping and tax return app for people with UK and Cyprus income. You add income and expenses, see how much tax to set aside on a long tax-band scale, and get a UK Self Assessment and a Cyprus T.D.1 return worked out with figures to copy into each box. Bright look: blue for the UK, copper for Cyprus, green for money in, red for money out. Like a small QuickBooks for personal tax.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0c0d0e,#f1f2f3);--mut:light-dark(#54575c,#a5a9af);--line:light-dark(#c3c6ca,#34373b);--card:light-dark(#f8f8f9,#1e2023);--key:light-dark(#0c0d0e,#f1f2f3);--onkey:light-dark(#fff,#0c0d0e);--hot:#ff4f00;--hotink:light-dark(#b83800,#ff8a55)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1224);--ink:light-dark(#14172b,#f3f4fb);--mut:light-dark(#5b6078,#aab0cb);--line:light-dark(#e2e5f0,#2d3354);--card:light-dark(#fff,#1a1f38);--soft:light-dark(#f3f5fd,#222848);
+--uk:light-dark(#2540e8,#2c43cf);--ukt:light-dark(#2540e8,#9dabff);--cy:light-dark(#b4500d,#a34a10);--cyt:light-dark(#a84808,#ffb27a);
+--in:#08804e;--int:light-dark(#08804e,#4fdca2);--out:#d0362f;--outt:light-dark(#c22f28,#ff8d86);--gold:#ffd23f;--tone:var(--uk);--tonet:var(--ukt)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-tone=cy],[data-tone=cy]{--tone:var(--cy);--tonet:var(--cyt)}[data-tone=uk]{--tone:var(--uk);--tonet:var(--ukt)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:500;line-height:1.1;letter-spacing:-.02em}h2{font-size:24px}h3{font-size:18px}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 14px;border-radius:6px}
-a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.1;letter-spacing:-.02em}h2{font-size:23px}h3{font-size:18px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 14px;border-radius:12px}
+a{color:var(--tonet);font-weight:600;text-underline-offset:3px}:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
 .w{max-width:1120px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
-.mut{color:var(--mut);font-size:14px}.key{background:var(--key);color:var(--onkey);font-weight:500}.ghost{border:1.5px solid var(--key);font-weight:500}
+.mut{color:var(--mut);font-size:14px}.key{background:var(--tone);color:#fff;font-weight:700}.ghost{background:var(--soft);color:var(--tonet);font-weight:700}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--h) 17%,var(--card));color:light-dark(var(--h),color-mix(in srgb,var(--h) 55%,#fff));flex:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
-header .w{display:flex;align-items:center;gap:12px;min-height:60px}
-.logo{font-weight:600;font-size:19px;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
-.logo i{width:0;height:0;border:7px solid transparent;border-top:12px solid var(--hot);border-bottom:0}
-.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
-.seg button{min-height:38px;padding:0 12px;font-size:15px}.seg [aria-pressed=true]{background:var(--key);color:var(--onkey)}
+header{padding-top:env(safe-area-inset-top,0px);background:var(--tone);color:#fff;transition:background .25s}
+header .w{display:flex;align-items:center;gap:12px;min-height:66px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.03em;display:flex;align-items:center;gap:9px}.logo svg{width:30px;height:30px}
+.seg{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;gap:2px}
+.seg button{min-height:38px;padding:0 14px;font-size:15px;font-weight:600;border-radius:10px}.seg [aria-pressed=true]{background:var(--tone);color:#fff}
+header .seg,.hero .seg{background:#ffffff2e;color:#fff}header .seg [aria-pressed=true],.hero .seg [aria-pressed=true]{background:#fff;color:#14172b}
 header .seg{margin-left:auto}
-nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:13px;text-decoration:none;color:var(--mut);border-radius:6px}
-nav a[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 3px 0 var(--hot)}
-nav button{flex:none;width:60px;height:52px;font-size:30px;line-height:1;padding:0;border-radius:10px}
-#bar{padding:10px 0;font-size:14px;border-bottom:1px solid var(--line)}
-main{padding-block:22px 40px}
-@media(min-width:900px){body{padding-bottom:24px}nav{position:static;border:0;background:none;padding:0;justify-content:center;gap:4px;max-width:640px;margin:10px auto 0}nav a{min-height:44px}nav a{font-size:15px}nav button{height:44px}}
+nav{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -1px 0 var(--line),0 -8px 24px #14172b14;display:flex;justify-content:space-around;align-items:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;text-decoration:none;color:var(--mut);border-radius:14px}
+nav a[aria-current]{color:var(--tonet);font-weight:800}
+nav button{flex:none;width:60px;height:60px;padding:0;border-radius:20px;display:grid;place-items:center;margin-top:-22px;box-shadow:0 6px 16px color-mix(in srgb,var(--tone) 45%,transparent);transition:background .25s}nav button svg.i{width:30px;height:30px;stroke-width:2.6}
+#bar{padding:9px 0;font-size:14px;background:color-mix(in srgb,var(--tone) 82%,#000);color:#fff}
+.hero{background:var(--tone);color:#fff;padding:18px 0 54px;border-radius:0 0 28px 28px;transition:background .25s}.hero .mut{color:#ffffffd9}.hero .top{margin:0}
+.body{padding-block:24px 40px}
+@media(min-width:900px){body{padding-bottom:24px}nav{position:static;box-shadow:none;background:var(--tone);padding:0 0 6px;margin:0;max-width:none;justify-content:center;gap:6px}nav a{flex:none;flex-direction:row;gap:8px;min-height:46px;padding:0 18px;font-size:15px;color:#ffffffe0}nav a[aria-current]{color:#fff;background:#ffffff2e}nav #plus{height:46px;margin:0;border-radius:14px;background:#fff;color:#14172b;box-shadow:none;transition:none}}
 </style>
-<header><div class="w"><span class="logo"><i></i>TaxPilot</span><div class="seg" id="yr" role="group" aria-label="Tax year"><button data-y="2025">2025/26</button><button data-y="2026">2026/27</button></div></div></header>
-<nav aria-label="Main"><a href="#home">Home</a><a href="#entries">Entries</a><button class="key" id="plus" aria-label="Add an entry">+</button><a href="#uk" id="navret">Returns</a><a href="#setup">Setup</a></nav>
+<header><div class="w"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#ffd23f"/><path d="M25 7L6 15l7 3 3 7z" fill="#14172b"/><path d="M13 18l12-11-9 18z" fill="#2540e8"/></svg>TaxPilot</span><div class="seg" id="yr" role="group" aria-label="Tax year"><button data-y="2025">2025/26</button><button data-y="2026">2026/27</button></div></div></header>
+<nav aria-label="Main"><a href="#home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/></svg>Home</a><a href="#entries"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Entries</a><button class="key" id="plus" aria-label="Add an entry"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><a href="#uk" id="navret"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6zM9 12h7M9 16h7M9 8h3"/></svg>Returns</a><a href="#setup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Setup</a></nav>
 <div id="bar" hidden><div class="w" id="bartext"></div></div>
-<main class="w" id="app"><p class="mut">Loading your entries…</p></main>
+<main id="app"><div class="hero"><div class="w"><p>Loading your entries…</p></div></div></main>
 
 <style>
-.read{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:end;margin-top:18px}
-.read b{display:block;font-weight:500;font-size:clamp(42px,12vw,92px);line-height:1;letter-spacing:-.055em}.read div+div b{font-size:clamp(26px,6.5vw,48px);letter-spacing:-.04em}
-.scale{margin:26px 0 8px}.scale .track{position:relative;height:70px;display:flex;border-radius:4px;overflow:hidden;background:var(--key)}
-.scale .track span{position:relative;display:flex;align-items:flex-end;padding:0 0 7px 8px;color:var(--onkey);font-size:14px;border-right:2px solid var(--bg);background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--onkey) 45%,transparent) 0 1px,transparent 1px 12px) top/100% 12px no-repeat;white-space:nowrap}
-.scale .ptr{position:relative;height:26px}.ptr i{position:absolute;bottom:0;translate:-50% 0;border:10px solid transparent;border-top:17px solid var(--hot);border-bottom:0;transition:left .5s}
-.ptr em{position:absolute;bottom:2px;font-style:normal;font-size:14px;font-weight:500;white-space:nowrap}
-.scale .tick{position:relative;height:24px;font-size:13px;color:var(--mut)}.tick span{position:absolute;translate:-50% 0;top:4px;white-space:nowrap}
-.adds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 30px}.adds button{min-height:58px;font-size:17px}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-bottom:26px}.trio div{padding:14px 10px 14px 0}.trio div+div{padding-left:12px;border-left:1px solid var(--line)}.trio b{display:block;font-weight:500;font-size:clamp(19px,5vw,30px);letter-spacing:-.03em}
-.two{display:grid;gap:32px}@media(min-width:860px){.two{grid-template-columns:1fr 1fr}}
-.bars{display:flex;align-items:flex-end;height:150px;gap:4px;margin-top:14px;border-bottom:1.5px solid var(--key)}.bars div{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}.bars i{flex:1;background:var(--key);border-radius:2px 2px 0 0}.bars i+i{background:var(--hot)}
-.mon{display:flex;gap:4px;font-size:13px;color:var(--mut)}.mon span{flex:1;text-align:center}
-.keyl{display:flex;gap:16px;font-size:14px;margin-top:6px}.keyl i{display:inline-block;width:11px;height:11px;background:var(--key);margin-right:6px;border-radius:2px}.keyl span+span i{background:var(--hot)}
-.warn{background:var(--hot);color:#0c0d0e;padding:14px 16px;border-radius:8px;margin-bottom:18px;font-size:15px}.warn b{font-weight:600}
-.row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;padding:11px 0;border-radius:0;border-bottom:1px solid var(--line);align-items:baseline}.row b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .n{font-weight:500;text-align:right}.row .out{color:var(--hotink)}.row small{font-size:14px;color:var(--mut)}.row small:last-child{text-align:right}
-.mh{display:flex;justify-content:space-between;margin-top:24px;padding-bottom:6px;border-bottom:1.5px solid var(--key);font-weight:500}
-.tools{display:grid;gap:10px;margin:16px 0 0}.tools input{width:100%}.tools>div{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
-input,select{min-height:46px;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 12px;width:100%}
-input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--hot);flex:none;margin:0}
+.read b{display:block;font-weight:800;font-size:clamp(54px,16vw,104px);line-height:1;letter-spacing:-.05em;margin:2px 0 8px}.read p:first-child{font-weight:600;font-size:17px}
+.pill{display:inline-block;background:#ffffff2e;border-radius:99px;padding:5px 13px;font-size:14px;font-weight:600}
+.scale{margin:22px 0 4px}.scale .track{display:flex;gap:3px;height:54px}
+.scale .track span{display:flex;align-items:center;padding-left:9px;color:#14172b;font-size:15px;font-weight:700;border-radius:6px;white-space:nowrap}.scale .track span:first-child{border-radius:16px 6px 6px 16px}.scale .track span:last-child{border-radius:6px 16px 16px 6px}
+.scale .ptr{position:relative;height:30px}.ptr i{position:absolute;bottom:3px;translate:-50% 0;border:10px solid transparent;border-top:16px solid #fff;border-bottom:0}
+.ptr em{position:absolute;bottom:3px;font-style:normal;font-size:15px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.ptr em span{display:none}}
+.scale .tick{position:relative;height:24px;font-size:13px;font-weight:600}.tick span{position:absolute;translate:-50% 0;top:4px;white-space:nowrap}
+.adds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:-30px 0 20px;position:relative}.adds button{min-height:62px;padding:0 8px;white-space:nowrap;font-size:17px;font-weight:700;color:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--in);box-shadow:0 8px 20px #14172b2e}.adds button+button{background:var(--out)}
+.other{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:color-mix(in srgb,var(--tone) 11%,var(--card));border-radius:20px;padding:14px 16px;margin-bottom:12px;color:var(--ink)}.other span{flex:1}.other strong{display:block;font-weight:700}.other b{font-size:27px;font-weight:800;letter-spacing:-.03em;color:var(--tonet)}.other .cc{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--tone);color:#fff;font-weight:800}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:30px}.trio div{--h:#0a9a5e;background:color-mix(in srgb,var(--h) 15%,var(--card));border-radius:18px;padding:13px 12px}.trio div:nth-child(2){--h:#f0483f}.trio div:nth-child(3){--h:#f2b200}.trio span{font-size:14px;font-weight:600}.trio b{display:block;font-weight:800;font-size:clamp(19px,5.3vw,30px);letter-spacing:-.03em}
+.two{display:grid;gap:30px}@media(min-width:860px){.two{grid-template-columns:1fr 1fr}}
+.bars{display:flex;align-items:flex-end;height:160px;gap:5px;margin-top:14px}.bars div{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%;background:var(--soft);border-radius:8px;overflow:hidden}.bars i{flex:1;background:#13a76a;border-radius:5px 5px 0 0}.bars i+i{background:#f0574e}
+.mon{display:flex;gap:5px;font-size:13px;color:var(--mut);margin-top:4px}.mon span{flex:1;text-align:center}
+.keyl{display:flex;gap:16px;font-size:14px;font-weight:600;margin-top:8px}.keyl i{display:inline-block;width:12px;height:12px;background:#13a76a;margin-right:6px;border-radius:4px}.keyl span+span i{background:#f0574e}
+.warn{background:var(--gold);color:#14172b;padding:14px 16px;border-radius:18px;margin-bottom:18px;font-size:15px}.warn b{font-weight:800}
+.row{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;text-align:left;padding:10px 0;border-radius:0;border-bottom:1px solid var(--line);align-items:center}.row .ic{grid-row:1/3}.row b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .n{font-weight:700;text-align:right;color:var(--int)}.row .out{color:var(--outt)}.row small{font-size:14px;color:var(--mut)}.row small:last-child{text-align:right}
+.mh{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding:9px 14px;border-radius:12px;background:var(--soft);font-weight:700}.mh i{font-style:normal;color:var(--int);margin-left:10px}.mh i.out{color:var(--outt)}
+.tools{display:grid;gap:12px}.tools input{border-radius:16px}
+input,select{min-height:48px;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:0 13px;width:100%}
+input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--uk);flex:none;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:34px}
-.steps{margin:0 0 30px}.steps div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.steps dt{flex:1}.steps dd{margin:0;font-weight:500;white-space:nowrap}.steps .tot{border-top:2px solid var(--key);border-bottom:2px solid var(--key);font-size:20px;font-weight:500}.steps .sub{color:var(--mut)}
-.form{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 16px 6px;margin-bottom:16px}.form h3{margin-bottom:4px}
-.bx{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.bx:first-of-type{margin-top:10px}.bx.nn{grid-template-columns:minmax(0,1fr) auto}.nn .no{display:none}.bx .no{font-size:14px;color:var(--mut)}.bx span{font-size:15px;line-height:1.35}.bx button{border:1px solid var(--line);font-weight:500;padding:0 12px;background:var(--bg);white-space:nowrap}
-.bx button.ok{background:var(--key);color:var(--onkey)}
-ul{padding-left:20px;margin:10px 0 28px}li{margin-bottom:8px;max-width:68ch}
-.f{display:block;margin-bottom:18px;max-width:560px}.f>span,legend{display:block;font-weight:500;margin-bottom:6px;padding:0}.f small,.hint{display:block;font-size:14px;color:var(--mut);margin-top:6px}.ck{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px;max-width:560px}
-.empty{padding:28px 0;max-width:46ch}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px 16px}.panel.lift{margin-top:-54px;position:relative;box-shadow:0 10px 28px #14172b1a}.notes{background:color-mix(in srgb,#ffc21a 17%,var(--card));border-color:transparent}
+.steps{margin:0}.steps div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.steps dt{flex:1}.steps dd{margin:0;font-weight:700;white-space:nowrap}.steps .sub{color:var(--mut)}.steps .tot{background:var(--tone);color:#fff;border:0;border-radius:14px;padding:13px 14px;margin:8px 0;font-size:19px;font-weight:700}
+.forms{display:grid;gap:16px;margin-bottom:20px}@media(min-width:860px){.forms{display:block;columns:2;column-gap:16px}.forms .form{break-inside:avoid;margin-bottom:16px}}
+.form{background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;padding-bottom:6px}.fh{background:color-mix(in srgb,var(--tone) 11%,var(--card));padding:14px 16px;margin-bottom:4px}.fh h3{color:var(--tonet);margin-bottom:3px}
+.bx{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;margin:0 16px;border-top:1px solid var(--line)}.fh+.bx{border:0}.bx.nn{grid-template-columns:minmax(0,1fr) auto}.nn .no{display:none}.bx .no{font-size:14px;font-weight:700;color:var(--tonet)}.bx span{font-size:15px;line-height:1.35}.bx button{font-weight:700;padding:0 13px;background:var(--soft);white-space:nowrap}
+.bx button.ok{background:var(--in);color:#fff}
+ul{padding-left:20px;margin:12px 0 0}li{margin-bottom:9px;max-width:68ch}li::marker{color:light-dark(#b77900,#ffd23f)}
+.f{display:block;margin-bottom:18px;max-width:560px}.f>span,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}.f small,.hint{display:block;font-size:14px;color:var(--mut);margin-top:6px;font-weight:400}.ck{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px;max-width:560px;font-weight:700}.panel>:last-child{margin-bottom:0}.panel+.panel{margin-top:16px}
+.empty{padding:16px 0;max-width:46ch}.trioic{display:flex;gap:10px;margin:14px 0 0}
 </style>
 
 <style>
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:94dvh;margin:auto auto 0;border-radius:16px 16px 0 0;overscroll-behavior:contain;scroll-padding-bottom:90px}
-dialog::backdrop{background:#000a}@media(min-width:700px){dialog{margin:auto;border-radius:12px}}
-dialog form{padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.amt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:6px}.amt input{font-size:40px;min-height:68px;font-weight:500;letter-spacing:-.03em}.amt .seg button{font-size:20px;min-height:58px;min-width:44px}
-.err{color:var(--hotink);font-weight:500;font-size:15px;min-height:22px}
-fieldset{border:0;padding:0;margin:0 0 14px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chips label{position:relative}.chips input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0}.chips span{display:flex;align-items:center;min-height:44px;padding:0 13px;border:1px solid var(--line);background:var(--card);border-radius:6px;font-size:15px}.chips :checked+span{background:var(--key);color:var(--onkey);border-color:var(--key)}.chips :focus-visible+span{outline:3px solid var(--hot)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.g2 .f{margin-bottom:14px}dialog .f{margin-bottom:14px}
-.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;background:var(--bg);padding-top:8px}.act button{min-height:54px}
-#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--key);color:var(--onkey);padding:6px 8px 6px 16px;border-radius:8px;display:flex;align-items:center;gap:10px;z-index:9;width:max-content;max-width:calc(100vw - 32px);font-size:15px;min-height:52px}#toast button{color:inherit;text-decoration:underline;font-weight:600}
+dialog{--k:var(--in);border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:94dvh;margin:auto auto 0;border-radius:26px 26px 0 0;overscroll-behavior:contain;scroll-padding-bottom:90px}dialog.out{--k:var(--out)}
+dialog::backdrop{background:#0b0e1fb0}@media(min-width:700px){dialog{margin:auto;border-radius:26px}}
+.dtop{background:var(--k);color:#fff;padding:14px 16px 10px;transition:background .2s}.dtop .seg{background:#ffffff2e}.dtop .seg [aria-pressed=true]{background:#fff;color:#14172b}
+.dbody{padding:16px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.dh button{background:#ffffff2e;font-weight:600}
+.amt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}.amt input{font-size:46px;min-height:72px;font-weight:800;letter-spacing:-.04em;background:none;border:0;color:#fff;padding:0 6px}.amt input::placeholder{color:#ffffff99}.amt input:focus-visible{outline:0;box-shadow:inset 0 -3px 0 #fff;border-radius:0}.amt .seg button{font-size:20px;min-height:48px;min-width:46px}
+.err{font-weight:700;font-size:15px;min-height:22px}
+fieldset{border:0;padding:0;margin:0 0 16px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative}.chips input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0}.chips span{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;font-size:15px;font-weight:600}.chips svg{color:light-dark(var(--h),color-mix(in srgb,var(--h) 55%,#fff));width:20px;height:20px}.chips :checked+span{background:var(--k);color:#fff;border-color:var(--k)}.chips :checked+span svg{color:#fff}.chips :focus-visible+span{outline:3px solid #ffb000}
+@media(max-width:600px){#cats{display:grid;grid-template-columns:1fr 1fr}#cats span{padding:6px 11px;line-height:1.2;height:100%;min-height:50px}}
+.act button{padding:0 8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}dialog .f{margin-bottom:16px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}.act button{min-height:56px;border-radius:16px;font-weight:700}.act .key{background:var(--k)}.act .ghost{color:var(--ink)}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(104px + env(safe-area-inset-bottom,0px));background:#14172b;color:#fff;border:1.5px solid #ffffff33;padding:6px 8px 6px 18px;border-radius:16px;display:flex;align-items:center;gap:10px;z-index:9;width:max-content;max-width:calc(100vw - 32px);font-size:15px;font-weight:600;min-height:52px}#toast button{color:var(--gold);font-weight:800}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><form id="fm" novalidate>
- <div class="dh"><h2 id="dt">Add</h2><button type="button" id="x" aria-label="Close">Close</button></div>
- <div class="seg" id="ty" role="group" aria-label="Type" style="margin-bottom:12px"><button type="button" data-t="in">Income</button><button type="button" data-t="out">Expense</button></div>
+ <div class="dtop"><div class="dh"><h2 id="dt">Add</h2><button type="button" id="x" aria-label="Close">Close</button></div>
+ <div class="seg" id="ty" role="group" aria-label="Type"><button type="button" data-t="in">Income</button><button type="button" data-t="out">Expense</button></div>
  <div class="amt"><div class="seg" id="cu" role="group" aria-label="Currency"><button type="button" data-c="GBP" aria-label="Pounds">£</button><button type="button" data-c="EUR" aria-label="Euros">€</button></div><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Amount"></div>
- <p class="err" id="err" role="alert"></p>
+ <p class="err" id="err" role="alert"></p></div>
+ <div class="dbody">
  <fieldset><legend>Category</legend><div class="chips" id="cats"></div></fieldset>
  <div class="g2"><label class="f"><span id="dl">Description</span><input id="desc" autocomplete="off" maxlength="80"></label><label class="f"><span>Date</span><input id="date" type="date"></label></div>
  <fieldset id="srcf"><legend id="sl">Country</legend><div class="chips" id="srcs"></div></fieldset>
  <div class="g2" id="taxes"><label class="f" id="taxf"><span>Tax already taken off</span><input id="tax" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><label class="f" id="sif"><span>Social insurance and GHS taken off</span><input id="si" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div>
  <label class="f" id="shf"><span>Business share, %</span><input id="share" inputmode="numeric" autocomplete="off"><small>Lower this if you also use it privately, like a phone.</small></label>
- <div class="act"><button type="button" class="ghost" id="again">Save, add another</button><button class="key" id="save">Save</button></div>
+ <div class="act"><button type="button" class="ghost" id="again">Save, add another</button><button class="key" id="save">Save</button></div></div>
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -114,6 +128,10 @@ const inClaude=!!window.claude?.use;
 // on its own website the browser saves the export file itself
 let dl=inClaude?null:{save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 const ready=()=>mode!=='load',list=()=>[...tx.values()],calc=()=>both(list(),set,Y);
+const IC={wage:['#2540e8','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'],lesson:['#8a3ffc','<path d="M12 7v14M3 18V5c4-1 7 0 9 2 2-2 5-3 9-2v13c-4-1-7 0-9 2-2-2-5-3-9-2z"/>'],gig:['#d6247f','<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],sale:['#0a8a8a','<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>'],rent:['#b4500d','<path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/>'],interest:['#08804e','<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>'],dividend:['#0a78c2','<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'],
+travel:['#0a78c2','<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4M9 14h.01M15 14h.01"/>'],gear:['#d6247f','<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M12 7h.01M16 7h.01"/>'],repairs:['#b4500d','<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8z"/>'],studio:['#8a3ffc','<path d="M5 21V4h14v17M3 21h18M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4h4v4"/>'],office:['#0a8a8a','<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'],goods:['#966a00','<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'],staff:['#2540e8','<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 1 4 3 4 6"/>'],fees:['#5b6078','<path d="M6 2h9l4 4v16H6zM9 12h7M9 16h7M9 8h3"/>'],bank:['#08804e','<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'],other:['#8a3ffc','<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 20h20"/>'],rentcost:['#b4500d','<path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/>'],rentfin:['#966a00','<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>'],si:['#0a8a8a','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>']};
+const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,tile=k=>`<span class="ic" style="--h:${IC[k][0]}">${svg(IC[k][1])}</span>`;
+const RATE={0:'#4fe0a3',20:'#ffd83d',25:'#ffc02e',30:'#ffa62b',35:'#ff8a5c',40:'#ff9a3d',45:'#ff7f7a'};
 const CTRY={UK:'UK',CY:'Cyprus',OT:'Another country'};
 
 // ---------- saving: private to each signed-in person; this browser only when that is unavailable
@@ -141,11 +159,12 @@ async function connect(){
 }
 
 // ---------- add and edit
-function chips(){$('cats').innerHTML=Object.entries(CATS).filter(([,c])=>c.t===draft.type).map(([k,c])=>`<label><input type="radio" name="cat" id="c-${k}" value="${k}" ${draft.cat===k?'checked':''}><span>${c.n}</span></label>`).join('')}
+function chips(){$('cats').innerHTML=Object.entries(CATS).filter(([,c])=>c.t===draft.type).map(([k,c])=>`<label><input type="radio" name="cat" id="c-${k}" value="${k}" ${draft.cat===k?'checked':''}><span style="--h:${IC[k][0]}">${svg(IC[k][1])}${c.n}</span></label>`).join('')}
 function shape(){
  const k=CATS[draft.cat]?.k,inn=draft.type==='in';
  for(const b of $('ty').children)b.setAttribute('aria-pressed',b.dataset.t===draft.type);
  for(const b of $('cu').children)b.setAttribute('aria-pressed',b.dataset.c===draft.cur);
+ $('dlg').classList.toggle('out',!inn);
  $('dt').textContent=(draft.id?'Edit ':'Add ')+(inn?'income':'expense');
  $('dl').textContent=k==='wage'?'Employer':inn?'From':'What for';
  $('sl').textContent=k==='rent'||k==='rentcost'||k==='rentfin'?'Where the property is':k==='interest'||k==='dividend'?'Where it was paid from':inn?'Where you did the work':'Which country’s work it was for';
@@ -156,14 +175,14 @@ function shape(){
 function open(type,e){
  if(!ready())return toast('Still loading your entries');
  draft=e?{share:100,...e}:{type,cat:ui['cat_'+type]||(type==='in'?'lesson':'travel'),cur:ui.cur||'GBP',src:ui.src||'UK',date:today(),share:100};
- fill();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('amount').focus()
+ fill();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('amount').focus({preventScroll:true})
 }
 function fill(){chips();shape();$('err').textContent='';for(const f of['amount','tax','si','share','desc','date'])$(f).value=draft[f]||''}
 function read(){for(const f of['amount','tax','si','share','desc','date'])draft[f]=$(f).value}
 function save(more){
  read();const a=num(draft.amount),t=num(draft.tax),si=num(draft.si),sh=num(draft.share),k=CATS[draft.cat]?.k;
  const m=!(a>0)?['Enter an amount above zero.','amount']:!draft.date?['Choose a date.','date']:draft.type==='in'&&!(t>=0&&t<=a)?['Tax taken off can’t be more than the amount.','tax']:k==='wage'&&!(si>=0&&si<=a)?['Social insurance can’t be more than the amount.','si']:k==='exp'&&!(sh>0&&sh<=100)?['Business share must be between 1 and 100.','share']:null;
- if(m){$('err').textContent=m[0];$(m[1]).focus();return}
+ if(m){$('err').textContent=m[0];$(m[1]).focus({preventScroll:m[1]==='amount'});$('dlg').scrollTo(0,m[1]==='amount'?0:$('dlg').scrollTop);return}
  const e={id:draft.id||crypto.randomUUID(),type:draft.type,cat:draft.cat,amount:a,cur:draft.cur,date:draft.date,src:k==='si'?'CY':draft.src,desc:draft.desc.trim(),made:draft.made||Date.now()};
  if(e.type==='in'&&t)e.tax=t;if(k==='wage'&&si)e.si=si;if(k==='exp')e.share=sh;
  Object.assign(ui,{['cat_'+e.type]:e.cat,cur:e.cur,src:draft.src});ls.set('tp-ui',ui);
@@ -178,46 +197,48 @@ const days=d=>Math.round((dt(d)-dt(today()))/864e5),due=d=>{const n=days(d);retu
 function scale(r){
  const cy=r.s.res==='cy',y=YEARS[Y],inc=cy?r.cy.gross+r.cy.interest+r.cy.dividends:r.uk.total,c=cy?'EUR':'GBP';
  const pa=r.uk.it.pa,b=cy?y.bands.map(x=>[x[0],x[1]]):[[pa,0],[pa+37700,.2],[125140,.4],[1e12,.45]],max=Math.max(cy?75000:62000,inc*1.12);
- let lo=0,segs='',ticks='';for(const[hi,rt]of b){const w=(Math.min(hi,max)-lo)/max*100;if(w<=0)break;segs+=`<span style="width:${w}%">${w>5?Math.round(rt*100)+'%':''}</span>`;if(hi<max&&w>5)ticks+=`<span style="left:${hi/max*100}%">${cy?'€'+hi/1000+'k':money(hi,c,0)}</span>`;lo=hi}
+ let lo=0,segs='',ticks='';for(const[hi,rt]of b){const w=(Math.min(hi,max)-lo)/max*100;if(w<=0)break;segs+=`<span style="width:${w}%;background:${RATE[Math.round(rt*100)]}">${w>5?Math.round(rt*100)+'%':''}</span>`;if(hi<max&&w>5)ticks+=`<span style="left:${hi/max*100}%">${cy?hi/1000+'k':money(hi,c,0)}</span>`;lo=hi}
  const p=Math.min(inc/max*100,98.5);
- return`<div class="scale" role="img" aria-label="Taxable income ${money(inc,c)} on the ${cy?'Cyprus':'UK'} tax bands"><div class="ptr"><i style="left:max(10px,${p}%)"></i><em style="${p>55?`right:calc(${100-p}% + 16px)`:`left:calc(${p}% + 24px)`}">${money(inc,c,0)} income after costs</em></div><div class="track">${segs}</div><div class="tick">${ticks}</div></div>`}
-function readout(n,r,c,d,ret){const v=r.balance,none=!r.count;return`<div><p>${v<0?n+' refund':n+' tax to pay'}</p><b>${money(Math.abs(v),c,0)}</b><p class="mut">${none?'No entries in this year yet':r.mustFile===false&&v<=0?'No return needed on these entries':v===0?'Nothing to pay so far':v<0?'Claim it on your return':'Due '+due(d)}</p></div>`}
+ return`<div class="scale" role="img" aria-label="Taxable income ${money(inc,c)} on the ${cy?'Cyprus':'UK'} tax bands"><div class="ptr"><i style="left:max(10px,${p}%)"></i><em style="${p>50?`right:calc(${100-p}% + 16px)`:`left:calc(${p}% + 24px)`}">${money(inc,c,0)} income<span> after costs</span></em></div><div class="track">${segs}</div><div class="tick">${ticks}</div></div>`}
+function status(r,d){const v=r.balance;return!r.count?'No entries in this year yet':r.mustFile===false&&v<=0?'No return needed on these entries':v===0?'Nothing to pay so far':v<0?'Claim it on your return':'Due '+due(d)}
+const total=(n,r,c,d)=>`<div class="read"><p>${n?n+(r.balance<0?' refund':' tax to pay'):r.balance<0?'Refund':'Tax to pay'}</p><b>${money(Math.abs(r.balance),c,0)}</b><span class="pill">${status(r,d)}</span></div>`;
+const other=(k,n,r,c,d)=>`<button class="other" data-tone="${k}" data-go="${k==='uk'?'uk':'cyprus'}"><i class="cc" style="font-style:normal" aria-hidden="true">${k==='uk'?'UK':'CY'}</i><span><strong>${n} ${r.balance<0?'refund':'tax to pay'}</strong><small class="mut">${status(r,d)}</small></span><b>${money(Math.abs(r.balance),c,0)}</b></button>`;
 function late(r){return Y===2025&&r.s.res==='cy'&&r.cy.mustFile&&days('2026-11-30')<0}
-function row(e){const c=CATS[e.cat];return`<button class="row" data-id="${esc(e.id)}"><b>${esc(e.desc||c.n)}</b><span class="n ${e.type==='out'?'out':''}">${e.type==='out'?'−':'+'}${money(e.amount,e.cur,2)}</span><small>${e.desc?c.n:''}${e.src!=='UK'?(e.desc?', ':'')+CTRY[e.src]:''}${e.share<100?`, ${e.share}% business`:''}</small><small>${day(e.date)}</small></button>`}
+function row(e){const c=CATS[e.cat];return`<button class="row" data-id="${esc(e.id)}">${tile(e.cat)}<b>${esc(e.desc||c.n)}</b><span class="n ${e.type==='out'?'out':''}">${e.type==='out'?'−':'+'}${money(e.amount,e.cur,2)}</span><small>${e.desc?c.n:''}${e.src!=='UK'?(e.desc?', ':'')+CTRY[e.src]:''}${e.share<100?`, ${e.share}% business`:''}</small><small>${day(e.date)}</small></button>`}
 function home(){
  const r=calc(),y=YEARS[Y],cyMain=r.s.res==='cy',c=cyMain?'EUR':'GBP',w=cyMain?y.cy:y.uk,L=Tax.within(list(),w).filter(e=>e.cat!=='si');
  const v=e=>toCur(e.amount,e.cur,c,e.date,r.s)*(e.type==='out'?(e.share??100)/100:1),inn=L.filter(e=>e.type==='in').reduce((t,e)=>t+v(e),0),out=L.filter(e=>e.type==='out').reduce((t,e)=>t+v(e),0);
- const A=readout('UK '+y.ukn,r.uk,'GBP',y.ukDue),B=readout('Cyprus '+y.cyn,r.cy,'EUR',y.cyDue);
+ const A=['uk','UK '+y.ukn,r.uk,'GBP',y.ukDue],B=['cy','Cyprus '+y.cyn,r.cy,'EUR',y.cyDue],M=cyMain?B:A,O=cyMain?A:B;
  const ms=[];for(let d=dt(w[0].slice(0,7)+'-01'),i=0;i<12;i++,d.setMonth(d.getMonth()+1)){const f=x=>L.filter(e=>e.type===x&&(dt(e.date).getFullYear()*12+dt(e.date).getMonth()===d.getFullYear()*12+d.getMonth()||(i===0&&e.date.slice(0,7)<w[0].slice(0,7))||(i===11&&dt(e.date)>d&&e.date.slice(0,7)!==d.toISOString().slice(0,7)))).reduce((t,e)=>t+v(e),0);ms.push([d.toLocaleDateString('en-GB',{month:'narrow'}),f('in'),f('out'),d.toLocaleDateString('en-GB',{month:'long'})])}
  const top=Math.max(1,...ms.flatMap(m=>[m[1],m[2]])),rec=list().sort((a,b)=>(b.made||0)-(a.made||0)).slice(0,6);
- return`${late(r)?`<div class="warn"><b>Your Cyprus 2025 return looks overdue.</b> It was due 31 October 2026, and filing without penalties ended 30 November. Late filing costs €150, plus 5% of any unpaid tax. Another 5% is added if it is still unpaid on 1 January 2027.</div>`:''}
- <div class="read">${cyMain?B+A:A+B}</div>${r.uk.poaDue&&!cyMain?`<p style="margin-top:10px">Plus a ${money(r.uk.poaDue)} payment on account the same day, and again on 31 July.</p>`:''}
- ${scale(r)}<div class="adds"><button class="key" data-add="in">Add income</button><button class="ghost" data-add="out">Add expense</button></div>
- <div class="trio"><div><span class="mut">Money in</span><b>${money(inn,c,0)}</b></div><div><span class="mut">Money out</span><b>${money(out,c,0)}</b></div><div><span class="mut">Left over</span><b>${money(inn-out,c,0)}</b></div></div>
+ return`<div class="hero"><div class="w">${late(r)?`<div class="warn"><b>Your Cyprus 2025 return looks overdue.</b> It was due 31 October 2026, and filing without penalties ended 30 November. Late filing costs €150, plus 5% of any unpaid tax. Another 5% is added if it is still unpaid on 1 January 2027.</div>`:''}
+ ${total(...M.slice(1))}${r.uk.poaDue&&!cyMain?`<p style="margin-top:10px">Plus a ${money(r.uk.poaDue)} payment on account the same day, and again on 31 July.</p>`:''}${scale(r)}</div></div>
+ <div class="w"><div class="adds"><button data-add="in">${svg('<path d="M12 5v14M5 12h14"/>')}Add income</button><button data-add="out">${svg('<path d="M5 12h14"/>')}Add expense</button></div>${other(...O)}
+ <div class="trio"><div><span>Money in</span><b>${money(inn,c,0)}</b></div><div><span>Money out</span><b>${money(out,c,0)}</b></div><div><span>Left over</span><b>${money(inn-out,c,0)}</b></div></div>
  <div class="two"><section><h2>Month by month</h2><div class="bars" role="img" aria-label="Money in and out each month">${ms.map(m=>`<div title="${m[3]}: in ${money(m[1],c,0)}, out ${money(m[2],c,0)}"><i style="height:${m[1]/top*100}%"></i><i style="height:${m[2]/top*100}%"></i></div>`).join('')}</div><div class="mon">${ms.map(m=>`<span>${m[0]}</span>`).join('')}</div><div class="keyl"><span><i></i>In</span><span><i></i>Out</span></div></section>
- <section><h2>Last added</h2><div style="margin-top:8px">${rec.length?rec.map(row).join(''):'<p class="empty mut">Nothing yet. Add a payslip, a lesson or a gig and your tax works itself out from there.</p>'}</div></section></div>`}
+ <section><h2>Last added</h2><div style="margin-top:8px">${rec.length?rec.map(row).join(''):`<div class="trioic">${tile('wage')+tile('lesson')+tile('gig')}</div><p class="empty mut">Nothing yet. Add a payslip, a lesson or a gig and your tax works itself out from there.</p>`}</div></section></div></div>`}
 
 // ---------- entries
 function rows(){
  const s=q.toLowerCase(),L=list().filter(e=>(filt==='all'||e.type===filt)&&(!s||(e.desc+' '+CATS[e.cat].n+' '+CTRY[e.src]+' '+e.amount).toLowerCase().includes(s))).sort((a,b)=>b.date.localeCompare(a.date)||(b.made||0)-(a.made||0));
  if(!L.length)return`<p class="empty mut">${tx.size?'No entries match.':'No entries yet. Press + to add your first one.'}</p>`;
  const by={};L.forEach(e=>(by[e.date.slice(0,7)]||=[]).push(e));
- const m=(a,t)=>['GBP','EUR'].map(c=>[c,a.filter(e=>e.type===t&&e.cur===c).reduce((x,e)=>x+e.amount,0)]).filter(x=>x[1]).map(x=>(t==='in'?'+':'−')+money(x[1],x[0],0));
- return Object.entries(by).map(([k,a])=>`<div class="mh"><span>${dt(k+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span><span>${[...m(a,'in'),...m(a,'out')].join('&ensp;')}</span></div>${a.map(row).join('')}`).join('')}
-function entries(){return`<div class="top"><h1>Entries</h1><button class="ghost" id="csv" ${dl&&tx.size?'':'hidden'}>Export CSV</button></div><div class="tools"><input id="q" type="search" placeholder="Search" aria-label="Search entries" value="${esc(q)}"><div><div class="seg" id="fl" role="group" aria-label="Show">${[['all','All'],['in','Income'],['out','Expenses']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}</div></div></div><div id="list">${rows()}</div>`}
+ const m=(a,t)=>['GBP','EUR'].map(c=>[c,a.filter(e=>e.type===t&&e.cur===c).reduce((x,e)=>x+e.amount,0)]).filter(x=>x[1]).map(x=>`<i class="${t}">${t==='in'?'+':'−'}${money(x[1],x[0],0)}</i>`);
+ return Object.entries(by).map(([k,a])=>`<div class="mh"><span>${dt(k+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span><span>${[...m(a,'in'),...m(a,'out')].join('')}</span></div>${a.map(row).join('')}`).join('')}
+function entries(){return`<div class="hero" style="padding-bottom:24px"><div class="w"><div class="top"><h1>Entries</h1><div class="seg" id="fl" role="group" aria-label="Show">${[['all','All'],['in','Income'],['out','Expenses']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}</div></div></div></div><div class="w body"><div class="tools"><input id="q" type="search" placeholder="Search" aria-label="Search entries" value="${esc(q)}"></div><div id="list">${rows()}</div><p style="margin-top:24px"><button class="ghost" id="csv" ${dl&&tx.size?'':'hidden'}>Export CSV</button></p></div>`}
 
 // ---------- returns
 const steps=a=>`<dl class="steps">${a.filter(Boolean).map(([l,v,c])=>`<div class="${c||''}"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-const form=(t,s,b,cur)=>{b=b.filter(x=>x&&x[2]!==0&&x[2]!=null);return b.length?`<section class="form"><h3>${esc(t)}</h3><p class="mut">${s}</p>${b.map(([n,l,v,dec])=>{const tn=typeof v==='number',raw=tn?(dec?(cur==='EUR'?v.toFixed(2).replace('.',','):v.toFixed(2)):String(Math.round(v))):v;return`<div class="bx${n?'':' nn'}"><div class="no">${n}</div><span>${esc(l)}</span><button data-copy="${esc(raw)}" aria-label="Copy ${esc(l)}">${tn?money(v,cur,dec?2:0):esc(v)}</button></div>`}).join('')}</section>`:''};
+const form=(t,s,b,cur)=>{b=b.filter(x=>x&&x[2]!==0&&x[2]!=null);return b.length?`<section class="form"><div class="fh"><h3>${esc(t)}</h3><p class="mut">${s}</p></div>${b.map(([n,l,v,dec])=>{const tn=typeof v==='number',raw=tn?(dec?(cur==='EUR'?v.toFixed(2).replace('.',','):v.toFixed(2)):String(Math.round(v))):v;return`<div class="bx${n?'':' nn'}"><div class="no">${n}</div><span>${esc(l)}</span><button data-copy="${esc(raw)}" aria-label="Copy ${esc(l)}">${tn?money(v,cur,dec?2:0):esc(v)}</button></div>`}).join('')}</section>`:''};
 const notes=a=>a.filter(Boolean).map(n=>`<li>${n}</li>`).join('');
 const tabs=v=>`<div class="seg" role="group" aria-label="Country"><button data-go="uk" aria-pressed="${v==='uk'}">UK</button><button data-go="cyprus" aria-pressed="${v==='cyprus'}">Cyprus</button></div>`;
 function ukv(){
  const{uk:r,s}=calc(),y=YEARS[Y],m=n=>money(n),neg=n=>'−'+money(n),f=r.ftc,big=r.turnover>=90000,small=r.turnover>0&&r.turnover<=1000&&!r.costs;
  const intFr=r.intF>2000||r.intFTax>0,divFr=r.divF>500||r.divFTax>0,foreign=intFr||divFr||r.pf.gross&&!r.rentExempt||f.length;
  const sa=(n,l)=>big?['',l]:[n,l];
- return`<div class="top"><h1>UK ${y.ukn}</h1>${tabs('uk')}</div>${!r.count?'<p class="empty mut">No entries between '+long(y.uk[0])+' and '+long(y.uk[1])+' yet.</p>':''}
- <div class="two"><section><h2 style="margin-bottom:8px">How it adds up</h2>${steps([r.wages&&['Employment',m(r.wages)],(r.turnover||r.costs)&&['Self-employed profit',m(r.profit)],(r.pu.gross||r.pf.gross)&&['Property profit',m(r.rentP)],r.sv&&['Interest',m(r.sv)],r.dv&&['Dividends',m(r.dv)],['Total income',m(r.total)],['Tax-free personal allowance',neg(Math.min(r.it.pa,r.total)),'sub'],['Income Tax',m(r.it.total)],r.finRel&&['Relief for rental mortgage interest',neg(r.finRel)],r.credit&&['Relief for foreign tax',neg(r.credit)],['Class 4 National Insurance',m(r.c4)],r.atSource&&['Tax already taken off',neg(r.atSource)],r.paid&&['Payments on account already made',neg(r.paid)],[r.balance<0?'Refund due':'To pay by '+long(y.ukDue),m(Math.abs(r.balance)),'tot'],r.poaDue&&['First payment on account, same day',m(r.poaDue)],r.poaDue&&['Second payment on account, 31 July '+(Y+2),m(r.poaDue)]])}</section>
- <section><h2>Check before you file</h2><ul>${notes([
+ return`<div class="hero" style="padding-bottom:76px"><div class="w"><div class="top"><h1>UK ${y.ukn}</h1>${tabs('uk')}</div><div style="margin-top:16px">${total('',r,'GBP',y.ukDue)}</div></div></div><div class="w body">
+ <div class="two" style="margin-bottom:34px;align-items:start"><section class="panel lift"><h2 style="margin-bottom:8px">How it adds up</h2>${steps([r.wages&&['Employment',m(r.wages)],(r.turnover||r.costs)&&['Self-employed profit',m(r.profit)],(r.pu.gross||r.pf.gross)&&['Property profit',m(r.rentP)],r.sv&&['Interest',m(r.sv)],r.dv&&['Dividends',m(r.dv)],['Total income',m(r.total)],['Tax-free personal allowance',neg(Math.min(r.it.pa,r.total)),'sub'],['Income Tax',m(r.it.total)],r.finRel&&['Relief for rental mortgage interest',neg(r.finRel)],r.credit&&['Relief for foreign tax',neg(r.credit)],['Class 4 National Insurance',m(r.c4)],r.atSource&&['Tax already taken off',neg(r.atSource)],r.paid&&['Payments on account already made',neg(r.paid)],[r.balance<0?'Refund due':'To pay by '+long(y.ukDue),m(Math.abs(r.balance)),'tot'],r.poaDue&&['First payment on account, same day',m(r.poaDue)],r.poaDue&&['Second payment on account, 31 July '+(Y+2),m(r.poaDue)]])}</section>
+ <section class="panel notes"><h2>Check before you file</h2><ul>${notes([
   r.res?'Worked out as a <b>UK resident</b>, so income from everywhere is included. Change this in Setup.':'Worked out as <b>not UK resident</b>: only UK work and property is included. You also need the Residence pages (SA109), including the claim for a personal allowance.',
   Y===2026&&'This year runs to 5 April 2027, so these are running figures. The box numbers are from the 2025/26 form.',
   Y===2025&&r.count&&'Filing for the first time? You need a Unique Taxpayer Reference before you can send this, and it can take weeks to arrive.',
@@ -233,18 +254,18 @@ function ukv(){
   r.turnover+r.pu.gross+r.pf.gross>30000&&Y===2025&&'Self-employed and rental takings over £30,000: you are likely to need Making Tax Digital software from 6 April 2027. TaxPilot can’t send those quarterly updates.',
   'It doesn’t cover: Scottish rates, student loans, pension payments, Gift Aid, Child Benefit charge, Marriage Allowance, benefits in kind, capital gains, or losses from earlier years.'])}</ul></section></div>
  <div class="top"><h2>Figures to copy across</h2><a href="https://www.gov.uk/log-in-file-self-assessment-tax-return">Open HMRC sign-in</a></div><p class="mut" style="margin:-8px 0 14px">Press a figure to copy it. Income is rounded down and costs rounded up to whole pounds.</p>
- ${form('SA100: which pages you need','Page TR 2. Answer yes to these.',[r.jobs.length&&['1','Employment','Yes'],(r.turnover||r.costs)&&!small&&['2','Self-employment','Yes'],r.pu.gross&&!r.rentExempt&&['4','UK property','Yes'],foreign&&['5','Foreign','Yes'],!r.res&&r.count&&['8','Residence','Yes']])}
+ <div class="forms">${form('SA100: which pages you need','Page TR 2. Answer yes to these.',[r.jobs.length&&['1','Employment','Yes'],(r.turnover||r.costs)&&!small&&['2','Self-employment','Yes'],r.pu.gross&&!r.rentExempt&&['4','UK property','Yes'],foreign&&['5','Foreign','Yes'],!r.res&&r.count&&['8','Residence','Yes']])}
  ${r.jobs.map(j=>form('Employment: '+j.name,'SA102, one page per employer',[['Box 1','Pay before tax',j.pay],['Box 2','UK tax taken off',j.tax],['Box 5','Employer’s name',j.name]],'GBP')).join('')}
  ${small?'':form(big?'Self-employment (full)':'Self-employment (short)',big?'SA103F':'SA103S',[[...sa('Box 9','Turnover'),r.turnover],r.useAllow?[...sa('Box 10.1','Trading income allowance'),r.allow]:0,...(r.useAllow?[]:Object.keys(BOX).map(b=>[...sa('Box '+b,BOX[b]),r.boxes[b]||0])),!r.useAllow&&[...sa('Box 20','Total allowable expenses'),r.costs],[...sa('Box 21','Net profit'),r.useAllow?r.turnover:r.profit],[...sa('Box 22','Net loss'),r.loss],[...sa('Box 28','Net business profit for tax'),r.profit],[...sa('Box 31','Total taxable profits'),r.profit],[...sa('Box 32','Net business loss for tax'),r.loss],[...sa('Box 35','Loss to carry forward'),r.loss]],'GBP')}
  ${r.rentExempt?'':form('UK property','SA105. I couldn’t check these box numbers against the 2026 form, so match them by name.',[['Box 20','Total rents',r.pu.gross],['Box 20.1','Property income allowance',r.pu.allow],['Box 21','Tax taken off',r.pu.tax],!r.pu.allow&&['Box 29','Total costs',r.pu.costs],['Box 38','Adjusted profit',r.pu.profit],['Box 40','Taxable profit',r.pu.profit],['Box 44','Residential finance costs',r.pu.fin]],'GBP')}
  ${form('Interest and dividends','SA100, page TR 3',[r.intTax?['Box 1','Taxed UK interest, after tax',r.intUK-r.intTax]:['Box 2','Untaxed UK interest',r.intUK],!intFr&&['Box 3','Untaxed foreign interest',r.intF],['Box 4','Dividends from UK companies',r.divUK],!divFr&&['Box 6','Foreign dividends',r.divF]],'GBP')}
- ${form('Foreign','SA106. Use one line per country. The code for Cyprus is CYP.',[intFr&&['F 2, B','Foreign interest before tax',r.intF],intFr&&['F 2, C','Foreign tax on that interest',r.intFTax,1],divFr&&['F 2, B','Foreign dividends before tax',r.divF],divFr&&['F 2, C','Foreign tax on those dividends',r.divFTax,1],!r.rentExempt&&['F 4','Rents from property abroad',r.pf.gross],!r.rentExempt&&['F 4','Costs of property abroad',r.pf.allow||r.pf.costs],!r.rentExempt&&['F 4, B','Profit from property abroad',r.pf.profit],...f.flatMap(x=>[[x.label==='Property'?'F 4, C':x.label==='Interest'||x.label==='Dividends'?0:'F 7, C',`${x.label}, ${x.where}: foreign tax`,x.label==='Interest'||x.label==='Dividends'?0:x.tax,1],[x.label==='Employment'||x.label==='Self-employment'?'F 7, F':'',`${x.label}, ${x.where}: taxable amount`,x.label==='Employment'||x.label==='Self-employment'?x.amt:0]]),['Box 2','Total Foreign Tax Credit Relief',r.credit,1]],'GBP')}
- <p class="mut">TaxPilot isn’t connected to HMRC and doesn’t send anything. HMRC works out your final bill when you file.</p>`}
+ ${form('Foreign','SA106. Use one line per country. The code for Cyprus is CYP.',[intFr&&['F 2, B','Foreign interest before tax',r.intF],intFr&&['F 2, C','Foreign tax on that interest',r.intFTax,1],divFr&&['F 2, B','Foreign dividends before tax',r.divF],divFr&&['F 2, C','Foreign tax on those dividends',r.divFTax,1],!r.rentExempt&&['F 4','Rents from property abroad',r.pf.gross],!r.rentExempt&&['F 4','Costs of property abroad',r.pf.allow||r.pf.costs],!r.rentExempt&&['F 4, B','Profit from property abroad',r.pf.profit],...f.flatMap(x=>[[x.label==='Property'?'F 4, C':x.label==='Interest'||x.label==='Dividends'?0:'F 7, C',`${x.label}, ${x.where}: foreign tax`,x.label==='Interest'||x.label==='Dividends'?0:x.tax,1],[x.label==='Employment'||x.label==='Self-employment'?'F 7, F':'',`${x.label}, ${x.where}: taxable amount`,x.label==='Employment'||x.label==='Self-employment'?x.amt:0]]),['Box 2','Total Foreign Tax Credit Relief',r.credit,1]],'GBP')}</div>
+ <p class="mut">TaxPilot isn’t connected to HMRC and doesn’t send anything. HMRC works out your final bill when you file.</p></div>`}
 function cyv(){
  const{cy:r,s}=calc(),y=YEARS[Y],m=n=>money(n,'EUR'),neg=n=>'−'+money(n,'EUR'),p=n=>Math.round(n*1e4)/100+'%';
- return`<div class="top"><h1>Cyprus ${y.cyn}</h1>${tabs('cyprus')}</div>${late(calc())?'<div class="warn"><b>Overdue.</b> File as soon as you can: another 5% is added to tax still unpaid on 1 January 2027.</div>':''}${!r.count?'<p class="empty mut">No entries in '+y.cyn+' yet.</p>':!r.mustFile?`<p class="empty">${r.res?'Your income for 2025 is €19,500 or less, so a return isn’t required on these entries.':'Nothing here is taxable in Cyprus on these entries, so a return doesn’t look necessary.'}</p>`:''}
- <div class="two"><section><h2 style="margin-bottom:8px">How it adds up</h2>${steps([r.wages&&['Employment',m(r.wages)],(r.turnover||r.costs)&&['Self-employed profit',m(r.profit)],r.rent&&['Rent after 20% deduction and interest',m(r.rentP)],['Income for income tax',m(r.gross)],r.ded&&['Social insurance and GHS paid',neg(r.ded),'sub'],['Income tax',m(r.pit)],r.sdc&&['Defence contribution',m(r.sdc)],r.ghs&&['GHS nobody has taken off yet',m(r.ghs)],r.gigTax&&['10% on gigs by a non-resident',m(r.gigTax)],r.credit&&['Relief for foreign tax',neg(r.credit)],r.held&&['Already taken off in Cyprus',neg(r.held)],[r.balance<0?'Refund due':'To pay',m(Math.abs(r.balance)),'tot']])}</section>
- <section><h2>Check before you file</h2><ul>${notes([
+ return`<div class="hero" style="padding-bottom:76px"><div class="w"><div class="top"><h1>Cyprus ${y.cyn}</h1>${tabs('cyprus')}</div><div style="margin-top:16px">${total('',r,'EUR',y.cyDue)}</div>${late(calc())?'<div class="warn" style="margin:16px 0 0"><b>Overdue.</b> File as soon as you can: another 5% is added to tax still unpaid on 1 January 2027.</div>':r.count&&!r.mustFile?`<p style="margin-top:12px">${r.res?'Your income for 2025 is €19,500 or less, so a return isn’t required on these entries.':'Nothing here is taxable in Cyprus on these entries, so a return doesn’t look necessary.'}</p>`:''}</div></div><div class="w body">
+ <div class="two" style="margin-bottom:34px;align-items:start"><section class="panel lift"><h2 style="margin-bottom:8px">How it adds up</h2>${steps([r.wages&&['Employment',m(r.wages)],(r.turnover||r.costs)&&['Self-employed profit',m(r.profit)],r.rent&&['Rent after 20% deduction and interest',m(r.rentP)],['Income for income tax',m(r.gross)],r.ded&&['Social insurance and GHS paid',neg(r.ded),'sub'],['Income tax',m(r.pit)],r.sdc&&['Defence contribution',m(r.sdc)],r.ghs&&['GHS nobody has taken off yet',m(r.ghs)],r.gigTax&&['10% on gigs by a non-resident',m(r.gigTax)],r.credit&&['Relief for foreign tax',neg(r.credit)],r.held&&['Already taken off in Cyprus',neg(r.held)],[r.balance<0?'Refund due':'To pay',m(Math.abs(r.balance)),'tot']])}</section>
+ <section class="panel notes"><h2>Check before you file</h2><ul>${notes([
   r.res?`Worked out as a <b>Cyprus resident</b>${r.dom?' and Cyprus-domiciled':', not domiciled, so no defence contribution'}. Change this in Setup.`:'Worked out as <b>not Cyprus resident</b>: only work done in Cyprus and Cyprus property is included. Interest and dividends are left out.',
   !r.res&&r.wages>0&&'If Cyprus tax was taken off, or the Tax Department asked you for a return, you still need to file one to settle it.',
   r.res&&Y===2025&&'The 2025 return is filed on TAXISnet, not on Tax For All.',Y===2026&&'The 2026 return is filed on Tax For All by 31 July 2027. Part numbers here are from the 2025 form.',
@@ -260,32 +281,32 @@ function cyv(){
   r.dividends&&Y===2026&&r.dom&&r.res&&`Dividends are charged at ${p(r.dr)}. It is 5% only for dividends out of 2026 or later profits: set this in Setup.`,
   'It doesn’t cover: 2026 family, rent and loan deductions, life insurance, donations, the 50% and 20% exemptions for new residents, building allowances, crypto, or capital gains.'])}</ul></section></div>
  <div class="top"><h2>Figures to copy across</h2>${Y===2025?'<a href="https://taxisnet.mof.gov.cy">Open TAXISnet</a>':''}</div><p class="mut" style="margin:-8px 0 14px">Press a figure to copy it. Tax amounts copy with a decimal comma, as TAXISnet expects.</p>
- ${form('Employment','T.D.1, Part 4A1. Check each line against your employer’s T.D.63.',[['','Salary earned in Cyprus',r.wagesCY],['','Salary earned outside Cyprus',r.wagesF],['Col 8','Tax withheld in Cyprus',r.wageTax,1]],'EUR')}
+ <div class="forms">${form('Employment','T.D.1, Part 4A1. Check each line against your employer’s T.D.63.',[['','Salary earned in Cyprus',r.wagesCY],['','Salary earned outside Cyprus',r.wagesF],['Col 8','Tax withheld in Cyprus',r.wageTax,1]],'EUR')}
  ${form('Self-employment','T.D.1A',[['','Takings',r.turnover],['','Expenses',r.costs],['','Wear and tear on equipment',r.wear],['','Taxable profit',r.profit]],'EUR')}
  ${form('Rents','T.D.1, Part 4C',[['','Rent received',r.rent],['','20% deduction',r.rent20],['','Mortgage interest',r.rentFin]],'EUR')}
  ${form('Interest','T.D.1, Part 4E',[['','Interest received',r.interest],['','Defence contribution on it',r.sdcInt,1]],'EUR')}
  ${form('Dividends','T.D.1, Part 4',[['','Dividends received',r.dividends],['','Defence contribution on them',r.sdcDiv,1]],'EUR')}
  ${form('Deductions','T.D.1, Part 5',[['','Social insurance and GHS paid',r.contrib,1]],'EUR')}
- ${form('Foreign tax','Enter beside each foreign income',r.ftc.map(x=>['',`${x.label}, ${x.where}`,x.tax,1]),'EUR')}
- <p class="mut">TaxPilot isn’t connected to the Cyprus Tax Department and doesn’t send anything. The department works out your final bill.</p>`}
+ ${form('Foreign tax','Enter beside each foreign income',r.ftc.map(x=>['',`${x.label}, ${x.where}`,x.tax,1]),'EUR')}</div>
+ <p class="mut">TaxPilot isn’t connected to the Cyprus Tax Department and doesn’t send anything. The department works out your final bill.</p></div>`}
 
 // ---------- setup
 function setup(){
  const s=set.years?.[Y]||{},y=YEARS[Y],o=(v,c,n)=>`<option value="${v}" ${v===c?'selected':''}>${n}</option>`;
- return`<h1 style="margin-bottom:18px">Setup</h1><h2 style="margin-bottom:14px">For UK ${y.ukn} and Cyprus ${y.cyn}</h2>
+ return`<div class="hero" style="padding-bottom:24px"><div class="w"><h1>Setup</h1></div></div><div class="w body"><div class="panel"><h2 style="margin-bottom:14px">For UK ${y.ukn} and Cyprus ${y.cyn}</h2>
  <label class="f"><span>Where are you tax resident?</span><select id="res" data-ys="res">${o('uk',s.res||'uk','UK')}${o('cy',s.res||'uk','Cyprus')}</select><small>This changes everything else. If both countries count you as resident, the treaty decides by where you have a permanent home, then where your life is centred, then where you usually live. Pick that one.</small></label>
  <label class="ck"><input type="checkbox" id="pe" data-ys="pe" ${s.pe?'checked':''}><span>I have a fixed place to work in the other country<small class="hint">A studio or room you use regularly. Without one, your lessons there are normally taxed only where you live. Gigs are taxed where you play.</small></span></label>
  <label class="f"><span>UK payments on account already made for ${y.ukn}, £</span><input id="poa" data-ys="poa" inputmode="decimal" autocomplete="off" value="${s.poa||''}" placeholder="0.00"></label>
  ${Y===2026?`<label class="ck"><input type="checkbox" id="div26" data-ys="div26" ${s.div26?'checked':''}><span>My dividends came from 2026 or later profits<small class="hint">Cyprus charges 5% on these, and 17% on dividends from earlier profits.</small></span></label>`:''}
- <h2 style="margin:26px 0 14px">For every year</h2>
+ </div><div class="panel"><h2 style="margin-bottom:14px">For every year</h2>
  <label class="ck"><input type="checkbox" id="dom" data-g="dom" ${set.dom===false?'':'checked'}><span>I am Cyprus-domiciled<small class="hint">Usually yes if your father was when you were born. It only matters in years you are Cyprus resident.</small></span></label>
  <label class="f"><span>Euros per £1 from January 2027</span><input id="fxNext" data-g="fxNext" inputmode="decimal" autocomplete="off" value="${set.fxNext||1.2003}"><small>Until December 2026 each entry uses HMRC’s official rate for its month. The Cyprus Tax Department may use slightly different rates.</small></label>
- <h2 style="margin:26px 0 10px">Your data</h2><p style="max-width:60ch">${mode==='db'?'Entries are saved to your Claude account and only you can see them on this page. Anyone else who opens TaxPilot starts with their own empty books.':inClaude?'Entries are kept in this browser only. Open TaxPilot signed in to Claude to save them properly.':'Entries are saved in this browser, on this device only. Clearing your browser’s data deletes them, so use Export CSV on the Entries page to keep a copy.'}</p>`}
+ </div><div class="panel"><h2 style="margin-bottom:10px">Your data</h2><p style="max-width:60ch">${mode==='db'?'Entries are saved to your Claude account and only you can see them on this page. Anyone else who opens TaxPilot starts with their own empty books.':inClaude?'Entries are kept in this browser only. Open TaxPilot signed in to Claude to save them properly.':'Entries are saved in this browser, on this device only. Clearing your browser’s data deletes them, so use Export CSV on the Entries page to keep a copy.'}</p></div></div>`}
 
 // ---------- plumbing
 const V={home,entries,uk:ukv,cyprus:cyv,setup};
 function render(top){
- if(!ready())return;const keep=view==='setup'&&document.activeElement?.id;
+ if(!ready())return;document.body.dataset.tone=view==='cyprus'||(view==='home'&&calc().s.res==='cy')?'cy':'uk';const keep=view==='setup'&&document.activeElement?.id;
  if(view==='entries'&&!top&&$('list')){$('list').innerHTML=rows();if($('csv'))$('csv').hidden=!(dl&&tx.size)}else app.innerHTML=V[view]();
  if(keep&&app.querySelector('#'+keep))$(keep).focus({preventScroll:true});
  for(const b of $('yr').children)b.setAttribute('aria-pressed',+b.dataset.y===Y);
